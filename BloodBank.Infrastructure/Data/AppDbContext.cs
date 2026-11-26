@@ -1,4 +1,5 @@
-﻿using BloodBank.Domain.Features.Identity;
+﻿using BloodBank.Application.Common.Interfaces;
+using BloodBank.Domain.Features.Identity;
 using BloodBank.Infrastructure.Identity.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
@@ -10,7 +11,7 @@ using System.Text;
 namespace BloodBank.Infrastructure.Data
 {
     public class AppDbContext(DbContextOptions<AppDbContext> options) :
-        IdentityDbContext<AppUser, /*ApplicationRole when create Authorizzation and Roles*/ IdentityRole, string>(options)
+        IdentityDbContext<AppUser, /*ApplicationRole when create Authorizzation and Roles*/ IdentityRole, string>(options),IAppDbContext
     {
 
         public DbSet<RefreshToken> RefreshTokens => Set<RefreshToken>();

@@ -1,4 +1,8 @@
 
+using BloodBank.Api;
+using BloodBank.Application;
+using BloodBank.Infrastructure;
+
 namespace BloodBank
 {
     public class Program
@@ -8,6 +12,10 @@ namespace BloodBank
             var builder = WebApplication.CreateBuilder(args);
 
             // Add services to the container.
+
+            builder.Services.AddApi()
+                .AddApplication()
+                .AddInfra(builder.Configuration);
 
             builder.Services.AddControllers();
             // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi

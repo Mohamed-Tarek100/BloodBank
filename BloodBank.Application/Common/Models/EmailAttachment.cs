@@ -4,7 +4,8 @@ using System.Text;
 
 namespace BloodBank.Application.Common.Models
 {
-    internal class EmailAttachment
-    {
-    }
+    public record EmailAttachment(string FileName,
+        byte[] Content,
+        string ContentType = "application/octet-stream");
+    
 }

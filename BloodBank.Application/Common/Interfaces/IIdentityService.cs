@@ -1,10 +1,13 @@
-﻿using System;
+﻿using BloodBank.Domain.Features.Result;
+using System;
 using System.Collections.Generic;
 using System.Text;
 
 namespace BloodBank.Application.Common.Interfaces
 {
-    internal interface IIdentityService
+    public interface IIdentityService
     {
+        Task<Result> Register(string FullName,string Phone,string Email, string Governorate ,string District,string Password); 
+                                                                                
     }
 }

@@ -4,7 +4,10 @@ using System.Text;
 
 namespace BloodBank.Application.Common.Interfaces
 {
-    internal interface IEmailBodyBuilder
+    public interface IEmailBodyBuilder
     {
+
+        public string GenerateEmailBody(string template, Dictionary<string, string> templateModel);
+
     }
 }

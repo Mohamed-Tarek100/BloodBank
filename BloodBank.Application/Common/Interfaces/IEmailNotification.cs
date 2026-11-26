@@ -1,10 +1,14 @@
-﻿using System;
+﻿using BloodBank.Application.Common.Models;
+using System;
 using System.Collections.Generic;
 using System.Text;
 
 namespace BloodBank.Application.Common.Interfaces
 {
-    internal interface IEmailNotification
+    public interface IEmailNotification
     {
+        public Task EmailNotificationAsync(string email, string subject, string htmlMessage);
+
+        public Task SendEmailWithAttachmentsAsync(string email, string subject, string htmlMessage, IReadOnlyList<EmailAttachment> attachments, CancellationToken cancellationToken = default);
     }
 }
