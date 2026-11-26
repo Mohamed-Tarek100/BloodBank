@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="BloodBank.Application/BloodBank.Application.csproj" />
+  <Project Path="BloodBank.Domain/BloodBank.Domain.csproj" />
+  <Project Path="BloodBank.Infrastructure/BloodBank.Infrastructure.csproj" />
+  <Project Path="BloodBank/BloodBank.Api.csproj" />
+</Solution>

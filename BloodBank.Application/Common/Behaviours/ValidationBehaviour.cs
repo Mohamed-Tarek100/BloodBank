@@ -1,0 +1,10 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Text;
+
+namespace BloodBank.Application.Common.Behaviours
+{
+    internal class ValidationBehaviour
+    {
+    }
+}

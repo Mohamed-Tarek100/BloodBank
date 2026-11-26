@@ -1,0 +1,77 @@
+﻿
+using BloodBank.Application.Common.Interfaces;
+using BloodBank.Domain.Common;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
+using Microsoft.EntityFrameworkCore.Diagnostics;
+using System;
+using System.Collections.Generic;
+using System.Text;
+
+namespace BloodBank.Infrastructure.Data.Interceptors
+{
+    public class AuditableEntityInterceptor(IUser user, TimeProvider dateTime) : SaveChangesInterceptor
+    {
+        private readonly IUser _user = user;
+        private readonly TimeProvider _dateTime = dateTime;
+
+        public override int SavedChanges(SaveChangesCompletedEventData eventData, int result)
+        {
+            UpdateEntities(eventData.Context);//csdcsdc
+            return base.SavedChanges(eventData, result);
+        }
+        public override ValueTask<int> SavedChangesAsync(SaveChangesCompletedEventData eventData, int result, CancellationToken cancellationToken = default)
+        {
+            UpdateEntities(eventData.Context);
+            return base.SavedChangesAsync(eventData, result, cancellationToken);
+        }
+
+        public void UpdateEntities(DbContext? context)
+        {
+            if (context == null)
+            {
+                return;
+            }
+
+            foreach (var entry in context.ChangeTracker.Entries<AuditableEntity>())
+            {
+                if (entry.State is EntityState.Added or EntityState.Modified || entry.HasChangedOwnedEntities())
+                {
+                    var utcNow = _dateTime.GetUtcNow();
+
+                    if (entry.State == EntityState.Added)
+                    {
+                        entry.Entity.CreatedBy = _user.Id;
+                        entry.Entity.CreatedAtUtc = utcNow;
+                    }
+
+                    entry.Entity.LastModifiedBy = _user.Id;
+                    entry.Entity.LastModifiedUtc = utcNow;
+
+                    foreach (var ownedEntry in entry.References)
+                    {
+                        if (ownedEntry.TargetEntry is { Entity: AuditableEntity ownedEntity } && ownedEntry.TargetEntry.State is EntityState.Added or EntityState.Modified)
+                        {
+                            if (ownedEntry.TargetEntry.State == EntityState.Added)
+                            {
+                                ownedEntity.CreatedBy = _user.Id;
+                                ownedEntity.CreatedAtUtc = utcNow;
+                            }
+
+                            ownedEntity.LastModifiedBy = _user.Id;
+                            ownedEntity.LastModifiedUtc = utcNow;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    public static class Extensions
+    {
+        public static bool HasChangedOwnedEntities(this EntityEntry entry) =>
+            entry.References.Any(r =>
+                r.TargetEntry?.Metadata.IsOwned() == true &&
+                (r.TargetEntry.State == EntityState.Added || r.TargetEntry.State == EntityState.Modified));
+    }
+}
