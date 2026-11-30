@@ -1,7 +1,14 @@
 ﻿using BloodBank.Application.Common.Interfaces;
+using BloodBank.Application.Common.Models;
+using BloodBank.Application.Features.Identity.Dtos;
 using BloodBank.Domain.Features.Result;
+using BloodBank.Infrastructure.BackgroundJobs.Models;
 using BloodBank.Infrastructure.Errors;
+using BloodBank.Infrastructure.Identity.Constants;
 using BloodBank.Infrastructure.Identity.Models;
+using Hangfire.Common;
+using Hangfire.States;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.EntityFrameworkCore;
@@ -12,12 +19,21 @@ using System.Text;
 
 namespace BloodBank.Infrastructure.Identity
 {
-    public class IdentityService(UserManager<AppUser> userManager,ILogger<IdentityService>logger) : IIdentityService
+    public class IdentityService(UserManager<AppUser> userManager,
+        ILogger<IdentityService> logger,
+        IEmailConfirmationEmailScheduler emailConfirmationEmailScheduler,
+        IHttpContextAccessor httpContextAccessor,
+        SignInManager<AppUser> signInManager,
+        ISendResetPasswordCodeScheduler sendResetPasswordCodeScheduler) : IIdentityService
     {
         private readonly UserManager<AppUser> _userManager = userManager;
         private readonly ILogger<IdentityService> _logger = logger;
+        private readonly IEmailConfirmationEmailScheduler _emailConfirmationEmailScheduler = emailConfirmationEmailScheduler;
+        private readonly IHttpContextAccessor _httpContextAccessor = httpContextAccessor;
+        private readonly SignInManager<AppUser> _signInManager = signInManager;
+        private readonly ISendResetPasswordCodeScheduler _sendResetPasswordCodeScheduler = sendResetPasswordCodeScheduler;
 
-        public async Task<Result> Register(string FullName, string Phone, string email, string Governorate, string District, string Password)
+        public async Task<Result<string>> Register(string FullName, string Phone, string email, string Governorate, string City,UserTypes userTypes ,string Password)
         {
             var isEmailExist = await _userManager.Users.AnyAsync(x => x.Email == email);
             if (isEmailExist)
@@ -26,20 +42,28 @@ namespace BloodBank.Infrastructure.Identity
                 return InfrastructureErrors.DuplicatedEmail;
             }
 
+            var isPhoneExist = await _userManager.Users.AnyAsync(x => x.PhoneNumber == Phone);
+
+            if(isPhoneExist)
+            {
+                return InfrastructureErrors.DuplicatedPhone;
+            }
+
+
             var user = new AppUser
             {
                 Email = email,
                 PhoneNumber=Phone,
                 FullName=FullName,
-                Governorate=Governorate,
-                District=District
-               ,
+               
                 UserName = email
             };
 
 
 
             var result = await _userManager.CreateAsync(user, Password);
+
+
 
             if (!result.Succeeded)
             {
@@ -48,19 +72,174 @@ namespace BloodBank.Infrastructure.Identity
                 return Error.Failure(error.Code, error.Description);
 
             }
+
+           var resultRole= await _userManager.AddToRoleAsync(user, userTypes.ToString());
+            if(!resultRole.Succeeded)
+            {
+                await userManager.DeleteAsync(user);   // Rollback يدوي
+                var error = resultRole.Errors.First();
+                return Error.Failure(error.Code,error.Description);
+            }
+
+
             // generate verfication code to confirm email 
             var code = await _userManager.GenerateEmailConfirmationTokenAsync(user);
 
-            code = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(code));
+            
+            
 
-            var job = Job.FromExpression<IdentityService>(x => x.EmailConfirmation(user, code));
+            var userConfirmation = new Application.Features.Identity.Dtos.AppUserConfimationEmailDto
+            {
+                Email = user.Email,
+                FirstName = user.FullName,
+                LastName = user.FullName,
+                Userid = user.Id,
+            };
 
-            _jobClient.Create(
-                job,
-                new EnqueuedState(HangfireQueues.Emails));
+            try
+            {
+                _emailConfirmationEmailScheduler.Enqueue(userConfirmation, code);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to enqueue register email job for user_{Id}", user.Id);
+            }
             //await EmailConfirmation(user, code);
 
-            return true;
+            return user.Id;
+        }
+
+        public async Task<Result> ConfirmEmail(string UserId, string Code)
+        {
+            var user = await _userManager.FindByIdAsync(UserId);
+            if (user is null)
+                return InfrastructureErrors.UserNotFound;
+
+            if (await _userManager.IsLockedOutAsync(user))
+                return InfrastructureErrors.InvalidCode; 
+
+            var result = await _userManager.ConfirmEmailAsync(user, Code.Trim());
+
+            if (!result.Succeeded)
+            {
+                await _userManager.AccessFailedAsync(user);
+                return InfrastructureErrors.InvalidCode;
+            }
+
+            await _userManager.ResetAccessFailedCountAsync(user);
+
+            return Result.Success;
+
+        }
+
+        public async Task<Result<AppUserDto>> AuthenticateAsync(string email, string Password)
+        {
+            var user = await _userManager.FindByEmailAsync(email);
+
+            if (user is null)
+            {
+                return Error.NotFound("User_Not_Found", $"User with email {UtilityService.MaskEmail(email)} not found");
+            }
+
+            if (!user.EmailConfirmed)
+            {
+                return Error.Conflict("Email_Not_Confirmed", $"email '{UtilityService.MaskEmail(email)}' not confirmed");
+            }
+
+            //var checkpassword = await _userManager.CheckPasswordAsync(user, Password);
+            //if (!checkpassword)
+            //{
+            //    return Error.Conflict("Invalid_Login_Attempt", "Email / Password are incorrect");
+            //}
+
+            var checkPassword = await _signInManager.PasswordSignInAsync(email, Password, false, true);
+            if (checkPassword.IsLockedOut)
+            {
+                return InfrastructureErrors.LockoutUser;
+            }
+            if (!checkPassword.Succeeded)
+            {
+                return Error.Conflict("Invalid_Login_Attempt", "Email / Password are incorrect");
+            }
+
+            return new AppUserDto(user.Id, user.Email!, user.FullName, await _userManager.GetRolesAsync(user), await _userManager.GetClaimsAsync(user));
+        }
+
+        public async Task<Result<AppUserDto>> GetUserByIdAsync(string UserId, CancellationToken ct)
+        {
+            var user = await _userManager.FindByIdAsync(UserId) ?? throw new InvalidOperationException(nameof(UserId)); ;
+
+
+            var roles = await _userManager.GetRolesAsync(user);
+
+            var calims = await _userManager.GetClaimsAsync(user);
+
+
+            return new AppUserDto(user.Id, user.Email!, user.FullName, roles, calims);
+        }
+
+        public async Task<Result> SendResentPasswordCodeAsync(string Email)
+        {
+            var user = await _userManager.FindByEmailAsync(Email);
+            if (user is null)
+            {
+                // misleading 
+                return Result.Success;
+            }
+            if (!user.EmailConfirmed)
+            {
+                return InfrastructureErrors.EmailNotConfirmed;
+            }
+
+            var userConfirmation = new AppUserConfimationEmailDto
+            {
+                FirstName = user.FullName,
+                LastName = user.FullName,
+                Userid = user.Id,
+                Email = user.Email!,
+
+            };
+            var code = await _userManager.GeneratePasswordResetTokenAsync(user);
+
+            
+
+            try
+            {
+                _sendResetPasswordCodeScheduler.Enqueue(userConfirmation, code);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Failed to enqueue Forget Password Email job for user_{Id}", user.Id);
+            }
+
+            // await SendResetEmailAsync(user, code)   ;
+
+            return Result.Success;
+        }
+
+
+        public async Task<Result> ResetPasswordAsync(string email, string code, string newPassword)
+        {
+            var user = await _userManager.FindByEmailAsync(email);
+            if (user is null)
+                return InfrastructureErrors.InvalidCode;
+
+            var result = await _userManager.ResetPasswordAsync(user, code.Trim(), newPassword);
+
+            if (result.Succeeded)
+                return Result.Success;
+
+            
+            foreach (var e in result.Errors)
+                _logger.LogWarning("ResetPassword failed for {UserId}: {Code} - {Desc}", user.Id, e.Code, e.Description);
+
+           
+            if (result.Errors.Any(e => e.Code == nameof(IdentityErrorDescriber.InvalidToken)))
+                return InfrastructureErrors.InvalidCode;
+
+            
+            var error = result.Errors.First();
+            return Error.Failure(error.Code, error.Description);
         }
     }
 }

@@ -1,7 +1,8 @@
-﻿using Microsoft.Extensions.DependencyInjection;
+﻿using BloodBank.Application.Common.Behaviours;
+using FluentValidation;
+using Microsoft.Extensions.DependencyInjection;
 using System;
 using System.Collections.Generic;
-using FluentValidation;
 using System.Reflection;
 using System.Text;
 
@@ -23,7 +24,7 @@ namespace BloodBank.Application
 
             });
 
-
+            return services;
         }
 
 
