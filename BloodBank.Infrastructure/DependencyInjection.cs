@@ -1,10 +1,15 @@
 ﻿using BloodBank.Application.Common.Interfaces;
+using BloodBank.Application.Features.Identity.Jobs;
+using BloodBank.Infrastructure.BackgroundJobs;
+using BloodBank.Infrastructure.BackgroundJobs.Models;
 using BloodBank.Infrastructure.Data;
 using BloodBank.Infrastructure.Data.Interceptors;
 using BloodBank.Infrastructure.Helper;
+using BloodBank.Infrastructure.Identity;
 using BloodBank.Infrastructure.Identity.Models;
 using BloodBank.Infrastructure.Options;
 using BloodBank.Infrastructure.Services;
+using Hangfire;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.UI.Services;
@@ -29,11 +34,12 @@ namespace BloodBank.Infrastructure
             ArgumentNullException.ThrowIfNull(connectionString);
 
             services.AddScoped<ISaveChangesInterceptor, AuditableEntityInterceptor>();
+            services.AddScoped<ISaveChangesInterceptor, GeoPointInterceptor>();
 
             services.AddDbContext<AppDbContext>((sp, options) =>
             {
                 options.AddInterceptors(sp.GetServices<ISaveChangesInterceptor>());
-                options.UseSqlServer(connectionString);
+                options.UseSqlServer(connectionString, sql => sql.UseNetTopologySuite());
             });
 
             services.AddScoped<IAppDbContext>(provider => provider.GetRequiredService<AppDbContext>());
@@ -46,7 +52,7 @@ namespace BloodBank.Infrastructure
 
             var jwtSetting = configuration.GetSection("JwtSettings").Get<JwtOptions>();
 
-            services.AddIdentity<AppUser, /*ApplicationRole*/ IdentityRole>(options =>
+            services.AddIdentity<AppUser, ApplicationRole>(options =>
             {
                 // Configure Password Settings
                 options.Password.RequiredLength = 9;
@@ -57,6 +63,9 @@ namespace BloodBank.Infrastructure
                 options.Password.RequiredUniqueChars = 1;
                 options.SignIn.RequireConfirmedAccount = true;
                 options.User.RequireUniqueEmail = true;
+
+                options.Tokens.EmailConfirmationTokenProvider = TokenOptions.DefaultEmailProvider;
+                options.Tokens.PasswordResetTokenProvider = TokenOptions.DefaultEmailProvider;
 
                 // Default Lockout settings.
                 options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
@@ -92,7 +101,19 @@ namespace BloodBank.Infrastructure
                         Encoding.UTF8.GetBytes(jwtSetting!.Secret))
                 };
             });
+            
 
+
+            services.AddHangfire(config => config
+                .SetDataCompatibilityLevel(CompatibilityLevel.Version_180)
+                .UseSimpleAssemblyNameTypeSerializer()
+                .UseRecommendedSerializerSettings()
+                .UseSqlServerStorage(configuration.GetConnectionString("HangfireConnection")));
+            services.AddHangfireServer(options =>
+            {
+                options.Queues = HangfireQueues.All;
+                options.WorkerCount = 5;
+            });
 
 
 
@@ -102,6 +123,11 @@ namespace BloodBank.Infrastructure
             services.AddScoped<EmailSenderService>();
             services.AddScoped<IEmailNotification>(sp => sp.GetRequiredService<EmailSenderService>());
             services.AddScoped<IEmailSender>(sp => sp.GetRequiredService<EmailSenderService>());
+            services.AddScoped<IIdentityService, IdentityService>();
+            services.AddScoped<IEmailConfirmationEmailScheduler,HangfireConfirmationEmailScheduler>();
+            services.AddScoped<ISendResetPasswordCodeScheduler,HangfireSendResetPasswordCodeSheduler>();
+            services.AddScoped<ITokenService,TokenService>();
+            services.AddScoped<IPermissionService,PermissionService>();
 
             services.AddHttpContextAccessor();
 

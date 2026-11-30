@@ -1,4 +1,7 @@
-﻿using BloodBank.Domain.Features.Identity;
+﻿using BloodBank.Domain.Features.Donor;
+using BloodBank.Domain.Features.Hospital;
+using BloodBank.Domain.Features.Identity;
+using BloodBank.Domain.Features.Patient;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
@@ -9,6 +12,11 @@ namespace BloodBank.Application.Common.Interfaces
     public interface IAppDbContext
     {
         public DbSet<RefreshToken> RefreshTokens { get; }
+
+
+        public DbSet<Donor>Donors  { get; }
+        public DbSet<Patient> Patients  { get; }
+        public DbSet<Hospital> Hospitals  { get; }
 
 
         Task<int> SaveChangesAsync(CancellationToken cancellationToken);

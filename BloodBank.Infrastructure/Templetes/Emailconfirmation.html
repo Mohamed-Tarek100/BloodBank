@@ -8,7 +8,7 @@
     <meta name="format-detection" content="telephone=no, date=no, address=no, email=no">
     <meta name="color-scheme" content="light">
     <meta name="supported-color-schemes" content="light">
-    <title>Verify your email – Blood Bank</title>
+    <title>Your verification code – Blood Bank</title>
     <!--[if mso]>
     <noscript><xml><o:OfficeDocumentSettings><o:AllowPNG/><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml></noscript>
     <style>table,td,div,p,a,h1{font-family:Arial,Helvetica,sans-serif !important;}</style>
@@ -55,18 +55,9 @@
                 line-height: 25px !important;
             }
 
-            .btn-wrap {
-                width: 100% !important;
-            }
-
-            .btn-link {
-                display: block !important;
-                padding-left: 0 !important;
-                padding-right: 0 !important;
-            }
-
-            .url-box {
-                padding: 14px 14px !important;
+            .otp-code {
+                font-size: 34px !important;
+                letter-spacing: 8px !important;
             }
 
             .bag {
@@ -88,6 +79,11 @@
                 font-size: 12px !important;
                 letter-spacing: 1px !important;
             }
+
+            .otp-code {
+                font-size: 28px !important;
+                letter-spacing: 5px !important;
+            }
         }
     </style>
 </head>
@@ -96,7 +92,7 @@
 
     <!-- Preheader (hidden) -->
     <div style="display:none;font-size:1px;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;mso-hide:all;">
-        Verify your email to join the Blood Bank donation community. Every drop counts.
+        Your Blood Bank verification code is {{otp_code}}. Every drop counts.
         &#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;&#8199;&#847;
     </div>
 
@@ -230,39 +226,32 @@
                     <!-- Description -->
                     <tr>
                         <td align="center" class="px body-copy" style="padding:20px 48px 0 48px;font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:26px;color:#4A4D57;">
-                            Thank you for joining our blood donation community. Your account is almost ready. Please verify your email address to become part of a community that helps save lives.
+                            Thank you for joining our blood donation community. Your account is almost ready. Enter the verification code below in the app to confirm your email address.
                         </td>
                     </tr>
 
-                    <!-- CTA button -->
+                    <!-- OTP code -->
                     <tr>
                         <td align="center" class="px" style="padding:30px 40px 0 40px;">
-                            <table role="presentation" class="btn-wrap" cellpadding="0" cellspacing="0" border="0" align="center">
+                            <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:0 auto;">
                                 <tr>
-                                    <td align="center">
-                                        <!--[if mso]>
-                                        <v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word" href="{{action_url}}" style="height:54px;v-text-anchor:middle;width:260px;" arcsize="50%" stroke="f" fillcolor="#D7192F">
-                                          <w:anchorlock/>
-                                          <center style="color:#FFFFFF;font-family:Arial,Helvetica,sans-serif;font-size:15px;font-weight:bold;letter-spacing:2px;">VERIFY MY EMAIL</center>
-                                        </v:roundrect>
-                                        <![endif]-->
-                                        <!--[if !mso]><!-- -->
-                                        <a href="{{action_url}}" target="_blank" class="btn-link" style="display:inline-block;background-color:#D7192F;border-radius:28px;box-shadow:0 6px 14px rgba(215,25,47,0.32);padding:17px 46px;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:20px;font-weight:bold;letter-spacing:2px;color:#FFFFFF;text-decoration:none;text-align:center;">VERIFY MY EMAIL</a>
-                                        <!--<![endif]-->
+                                    <td align="center" bgcolor="#FDF1F3" style="background-color:#FDF1F3;border:2px dashed #D7192F;border-radius:14px;padding:18px 34px;">
+                                        <p style="margin:0 0 6px 0;font-family:Arial,Helvetica,sans-serif;font-size:11px;line-height:14px;font-weight:bold;letter-spacing:3px;color:#8A8D96;">VERIFICATION CODE</p>
+                                        <p class="otp-code" style="margin:0;font-family:'Courier New',Courier,monospace;font-size:42px;line-height:50px;font-weight:bold;letter-spacing:12px;color:#D7192F;">{{otp_code}}</p>
                                     </td>
                                 </tr>
                             </table>
                         </td>
                     </tr>
 
-                    <!-- Fallback link -->
+                    <!-- Expiry / security note -->
                     <tr>
-                        <td class="px" style="padding:34px 40px 0 40px;">
+                        <td class="px" style="padding:28px 40px 0 40px;">
                             <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
                                 <tr>
-                                    <td class="url-box" bgcolor="#FDF1F3" style="background-color:#FDF1F3;border-left:4px solid #D7192F;border-radius:8px;padding:16px 20px;font-family:Arial,Helvetica,sans-serif;">
-                                        <p style="margin:0 0 8px 0;font-size:13px;line-height:20px;color:#4A4D57;">If the button doesn't work, copy and paste this link into your browser:</p>
-                                        <p style="margin:0;font-size:13px;line-height:20px;word-break:break-all;word-wrap:break-word;"><a href="{{action_url}}" target="_blank" style="color:#D7192F;text-decoration:underline;">{{action_url}}</a></p>
+                                    <td bgcolor="#FDF1F3" style="background-color:#FDF1F3;border-left:4px solid #D7192F;border-radius:8px;padding:16px 20px;font-family:Arial,Helvetica,sans-serif;">
+                                        <p style="margin:0 0 6px 0;font-size:13px;line-height:20px;color:#4A4D57;">This code expires in a few minutes and can only be used for your account.</p>
+                                        <p style="margin:0;font-size:13px;line-height:20px;font-weight:bold;color:#1B1B1F;">Never share this code with anyone. Our team will never ask for it.</p>
                                     </td>
                                 </tr>
                             </table>

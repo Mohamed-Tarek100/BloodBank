@@ -1,10 +1,12 @@
 ﻿using BloodBank.Application.Common.Interfaces;
 using BloodBank.Application.Common.Models;
+using BloodBank.Infrastructure.Options;
 using MailKit;
 using MailKit.Net.Smtp;
 using MailKit.Security;
 using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using MimeKit;
 using System;
 using System.Collections.Generic;
@@ -12,21 +14,23 @@ using System.Text;
 
 namespace BloodBank.Infrastructure.Services
 {
-    public class EmailSenderService : IEmailNotification, IEmailSender
+    public class EmailSenderService(IOptions<EmailOptions> options): IEmailNotification, IEmailSender
     {
+        private readonly EmailOptions _emailSettings = options.Value;
+
         public Task SendEmailAsync(string email, string subject, string htmlMessage)
         {
-            throw new NotImplementedException();
+            return SendCore(email, subject, htmlMessage, null!, CancellationToken.None);
         }
 
         Task IEmailNotification.EmailNotificationAsync(string email, string subject, string htmlMessage)
         {
-            throw new NotImplementedException();
+            return SendEmailAsync(email, subject, htmlMessage);
         }
 
         Task IEmailNotification.SendEmailWithAttachmentsAsync(string email, string subject, string htmlMessage, IReadOnlyList<EmailAttachment> attachments, CancellationToken cancellationToken)
         {
-            throw new NotImplementedException();
+            return SendCore(email, subject, htmlMessage, attachments, cancellationToken);
         }
 
 
@@ -34,12 +38,9 @@ namespace BloodBank.Infrastructure.Services
         {
             var message = new MimeMessage
             {
+                Sender = MailboxAddress.Parse(_emailSettings.Mail),
                 Subject = subject
             };
-
-            message.From.Add(new MailboxAddress(
-                _emailOptions.DisplayName,
-                _emailOptions.Mail));
 
             message.To.Add(MailboxAddress.Parse(email));
 
@@ -52,10 +53,7 @@ namespace BloodBank.Infrastructure.Services
             {
                 foreach (var attachment in attachments)
                 {
-                    builder.Attachments.Add(
-                        attachment.FileName,
-                        attachment.Content,
-                        ContentType.Parse(attachment.ContentType));
+                    builder.Attachments.Add(attachment.FileName, attachment.Content, ContentType.Parse(attachment.ContentType));
                 }
             }
 
@@ -63,36 +61,20 @@ namespace BloodBank.Infrastructure.Services
 
             using var smtp = new SmtpClient();
 
-            try
+            try 
             {
-                await smtp.ConnectAsync(
-                    _emailOptions.Host,
-                    _emailOptions.Port,
-                    SecureSocketOptions.StartTls,
-                    cancellationToken);
-
-                
-
-                await smtp.AuthenticateAsync(
-                    _emailOptions.Username,
-                    _emailOptions.Password,
-                    cancellationToken);
-
-               
-
-                var response = await smtp.SendAsync(
-                    message, cancellationToken);
-
-                logger.LogInformation(
-                     "SMTP Send Response: {Response}", response);
-
-                await smtp.DisconnectAsync(true, cancellationToken);
+                await smtp.ConnectAsync(_emailSettings.Host, _emailSettings.Port, SecureSocketOptions.StartTls);
+                await smtp.AuthenticateAsync(_emailSettings.Mail, _emailSettings.Password);
+                await smtp.SendAsync(message);
+                await smtp.DisconnectAsync(true);
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Email sending failed.");
+                
                 throw;
             }
+
+
         }
     }
 }

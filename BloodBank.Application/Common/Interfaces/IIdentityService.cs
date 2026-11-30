@@ -1,4 +1,6 @@
-﻿using BloodBank.Domain.Features.Result;
+﻿using BloodBank.Application.Common.Models;
+using BloodBank.Application.Features.Identity.Dtos;
+using BloodBank.Domain.Features.Result;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -7,7 +9,17 @@ namespace BloodBank.Application.Common.Interfaces
 {
     public interface IIdentityService
     {
-        Task<Result> Register(string FullName,string Phone,string Email, string Governorate ,string District,string Password); 
-                                                                                
+        Task<Result<string>> Register(string FullName,string Phone,string Email, string Governorate ,string City,UserTypes userTypes,string Password);
+        Task<Result> ConfirmEmail(string UserId, string Code);
+
+         Task<Result<AppUserDto>> AuthenticateAsync(string email, string Password);
+
+        Task<Result<AppUserDto>> GetUserByIdAsync(string UserId, CancellationToken ct);
+
+        Task<Result> SendResentPasswordCodeAsync(string Email);
+
+        Task<Result> ResetPasswordAsync(string Email, string code, string newPassword);
+
+
     }
 }

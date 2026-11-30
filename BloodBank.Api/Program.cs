@@ -2,6 +2,7 @@
 using BloodBank.Api;
 using BloodBank.Application;
 using BloodBank.Infrastructure;
+using Hangfire;
 
 namespace BloodBank
 {
@@ -28,6 +29,9 @@ namespace BloodBank
             {
                 app.MapOpenApi();
             }
+            app.UseHangfireDashboard("/jobs", new DashboardOptions
+            {
+            });
 
             app.UseHttpsRedirection();
 
