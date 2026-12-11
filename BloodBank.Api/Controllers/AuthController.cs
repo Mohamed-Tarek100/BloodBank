@@ -5,8 +5,9 @@ using BloodBank.Application.Features.Identity.Command.ResetPassword;
 using BloodBank.Application.Features.Identity.Query.GenerateToken;
 using BloodBank.Application.Features.Identity.Query.RefreshToken;
 using MediatR;
-
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
 
 namespace BloodBank.Api.Controllers
 {
@@ -74,6 +75,13 @@ namespace BloodBank.Api.Controllers
             var result = await sender.Send(command, cancellationToken);
 
             return result.Match(() => Success("Password Changed Successfully"), Problem);
+        }
+
+        [HttpGet("test-patient")]
+        [Authorize(Roles = "Patient")]
+        public IActionResult TestPatient()
+        {
+            return Ok("Patient access granted");
         }
 
 

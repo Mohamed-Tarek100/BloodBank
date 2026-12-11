@@ -15,6 +15,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.UI.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
+using Microsoft.Extensions.Caching.Hybrid;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
@@ -115,6 +116,11 @@ namespace BloodBank.Infrastructure
                 options.WorkerCount = 5;
             });
 
+            services.AddHybridCache(options => options.DefaultEntryOptions = new HybridCacheEntryOptions
+            {
+                Expiration = TimeSpan.FromMinutes(10), // L2, L3
+                LocalCacheExpiration = TimeSpan.FromSeconds(30), // L1
+            });
 
 
             services.AddScoped<IEmailBodyBuilder, EmailbodyBuilder>();

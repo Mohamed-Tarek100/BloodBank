@@ -17,4 +17,8 @@
     <ProjectReference Include="..\BloodBank.Domain\BloodBank.Domain.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Features\Admin\Dto\" />
+  </ItemGroup>
+
 </Project>

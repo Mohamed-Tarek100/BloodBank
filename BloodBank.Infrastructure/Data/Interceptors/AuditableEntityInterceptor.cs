@@ -15,16 +15,19 @@ namespace BloodBank.Infrastructure.Data.Interceptors
         private readonly IUser _user = user;
         private readonly TimeProvider _dateTime = dateTime;
 
-        public override int SavedChanges(SaveChangesCompletedEventData eventData, int result)
+     
+
+        public override InterceptionResult<int> SavingChanges(DbContextEventData eventData, InterceptionResult<int> result)
         {
             UpdateEntities(eventData.Context);//csdcsdc
-            return base.SavedChanges(eventData, result);
+            return base.SavingChanges(eventData, result);
         }
-        public override ValueTask<int> SavedChangesAsync(SaveChangesCompletedEventData eventData, int result, CancellationToken cancellationToken = default)
+        public override ValueTask<InterceptionResult<int>> SavingChangesAsync(DbContextEventData eventData, InterceptionResult<int> result, CancellationToken cancellationToken = default)
         {
             UpdateEntities(eventData.Context);
-            return base.SavedChangesAsync(eventData, result, cancellationToken);
+            return base.SavingChangesAsync(eventData, result, cancellationToken);
         }
+       
 
         public void UpdateEntities(DbContext? context)
         {

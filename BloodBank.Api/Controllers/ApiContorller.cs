@@ -72,5 +72,16 @@ namespace BloodBank.Api.Controllers
             });
         }
 
+        protected ActionResult CreatedResponse<T>(T data, string message)
+        {
+            return StatusCode(StatusCodes.Status201Created,
+                new ApiResponse<T>
+                {
+                    Success = true,
+                    Message = message,
+                    Data = data
+                });
+        }
+
     }
 }

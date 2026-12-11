@@ -1,4 +1,5 @@
 ﻿using BloodBank.Application.Common.Models;
+using BloodBank.Application.Features.Admin.Dtos;
 using BloodBank.Application.Features.Identity.Dtos;
 using BloodBank.Domain.Features.Result;
 using System;
@@ -15,11 +16,17 @@ namespace BloodBank.Application.Common.Interfaces
          Task<Result<AppUserDto>> AuthenticateAsync(string email, string Password);
 
         Task<Result<AppUserDto>> GetUserByIdAsync(string UserId, CancellationToken ct);
+        Task<Result<AppUserDtoExtend>> GetUserByIdAsyncIgnoringRolesAndClaims(string UserId, CancellationToken ct);// plus phone and ignore roles , claims
 
         Task<Result> SendResentPasswordCodeAsync(string Email);
 
         Task<Result> ResetPasswordAsync(string Email, string code, string newPassword);
 
+        Task<Result<HospitalAspUserDto>> CreateConfirmedUserAsync(string email,string phone,string fullName,string password,string role,CancellationToken ct);
+
+        Task<Result< IReadOnlyDictionary<string, HospitalAspUserDto>>>GetHospitalUsersByIdsAsync(
+        IEnumerable<string> userIds,
+        CancellationToken cancellationToken);
 
     }
 }

@@ -35,6 +35,7 @@ namespace BloodBank
 
             app.UseHttpsRedirection();
 
+            app.UseAuthentication();
             app.UseAuthorization();
 
 

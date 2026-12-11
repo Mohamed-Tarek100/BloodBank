@@ -2,6 +2,7 @@
 using BloodBank.Domain.Features.Result;
 using System;
 using System.Collections.Generic;
+using System.Net.NetworkInformation;
 using System.Reflection.Metadata;
 using System.Runtime;
 using System.Text;
@@ -15,6 +16,13 @@ namespace BloodBank.Domain.Features.Hospital
         public Location Location { get; private set; } = default!;
         public Area  Area { get; private set; } = default!;
 
+        public string License { get; private set; }
+
+        public int Beds { get; private set; }
+
+        public HospitalStatus Status { get; private set; }
+
+        public bool Verified { get; private set; } = false;
         public string UserId { get; private set; } = default!;
 
 
@@ -24,19 +32,21 @@ namespace BloodBank.Domain.Features.Hospital
         }
 
 
-        private Hospital(string name,string ? description,Area area,Location location,string userid)
+        private Hospital(Guid id,string name,string ? description,Area area,Location location,string userid,string license,int beds,HospitalStatus status):base(id)
         {
             Name= name;
             Description = description;
-            Area = area
-                ;
+            Area = area;
+            License = license;
+            Beds = beds;
+            Status= status;
             Location = location;
             UserId = userid;
                             
         }
 
-        public static Result<Hospital> Create(
-            string name, string? description, Area area,Location location, string userId)
+        public static Result<Hospital> Create(Guid Id,
+            string name, string? description, Area area,Location location, string userId, string license, int beds, HospitalStatus status)
         {
             if (string.IsNullOrWhiteSpace(name))
                 return HospitalErrors.NameRquired;
@@ -54,10 +64,34 @@ namespace BloodBank.Domain.Features.Hospital
             if (string.IsNullOrWhiteSpace(userId))
                 return HospitalErrors.UserIdRequired;
 
-            return new Hospital(name.Trim(), description?.Trim(), area,location, userId);
+            if(string.IsNullOrWhiteSpace(license))
+            {
+                return HospitalErrors.LicenseRequired;
+            }
+
+            if(beds<0)
+            {
+                return HospitalErrors.InvalidNumberBeds;
+            }
+            if (!IsValidStatus(status))
+                return HospitalErrors.InvalidStatus;
+
+            return new Hospital(Id,name.Trim(), description?.Trim(), area,location, userId,license,beds,status);
         }
 
+        private static bool IsValidStatus(HospitalStatus status) => status switch
+        {
+            HospitalStatus.Active => true,
+            HospitalStatus.Inactive => true,
+            HospitalStatus.Pending => true,
+            _ => false
+        };
 
+
+        public void Verify()
+        {
+            Verified = true;
+        }
 
 
 

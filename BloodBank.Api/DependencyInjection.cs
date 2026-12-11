@@ -11,7 +11,7 @@ namespace BloodBank.Api
 
             services.AddCustomProblemDetails()
                 .AddIdentityInfrastructure();
-
+            services.AddOutputCache();
             
 
 

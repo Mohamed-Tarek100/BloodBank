@@ -1,5 +1,7 @@
-﻿using BloodBank.Application.Common.Interfaces;
+﻿using BloodBank.Application.Common.Errors;
+using BloodBank.Application.Common.Interfaces;
 using BloodBank.Application.Common.Models;
+using BloodBank.Application.Features.Admin.Dtos;
 using BloodBank.Application.Features.Identity.Dtos;
 using BloodBank.Domain.Features.Result;
 using BloodBank.Infrastructure.BackgroundJobs.Models;
@@ -240,6 +242,102 @@ namespace BloodBank.Infrastructure.Identity
             
             var error = result.Errors.First();
             return Error.Failure(error.Code, error.Description);
+        }
+
+        public async Task<Result<HospitalAspUserDto>> CreateConfirmedUserAsync(string email, string phone, string fullName, string password, string role, CancellationToken ct)
+        {
+            var isEmailExist = await _userManager.Users.AnyAsync(x => x.Email == email);
+            if (isEmailExist)
+            {
+                _logger.LogError("Email{Email} Is Exist In Data Base", email);
+                return InfrastructureErrors.DuplicatedEmail;
+            }
+
+            var isPhoneExist = await _userManager.Users.AnyAsync(x => x.PhoneNumber == phone);
+
+            if (isPhoneExist)
+            {
+                return InfrastructureErrors.DuplicatedPhone;
+            }
+
+
+            var user = new AppUser
+            {
+                Email = email,
+                PhoneNumber = phone,
+                FullName = fullName,
+                EmailConfirmed=true,
+                UserName = email
+            };
+
+
+
+            var result = await _userManager.CreateAsync(user, password);
+
+
+
+            if (!result.Succeeded)
+            {
+                var error = result.Errors.First();
+
+                return Error.Failure(error.Code, error.Description);
+
+            }
+
+            var resultRole = await _userManager.AddToRoleAsync(user, role);
+            if (!resultRole.Succeeded)
+            {
+                await userManager.DeleteAsync(user);   // Rollback 
+                var error = resultRole.Errors.First();
+                return Error.Failure(error.Code, error.Description);
+            }
+
+
+            var response = new HospitalAspUserDto(user.Email, user.PhoneNumber,user.Id);
+
+
+            return response;
+        }
+
+        public async Task<Result<AppUserDtoExtend>> GetUserByIdAsyncIgnoringRolesAndClaims(string UserId, CancellationToken ct)
+        {
+            var user = await _userManager.FindByIdAsync(UserId) ;
+
+            if(user is null)
+            {
+                return InfrastructureErrors.UserNotFound;
+            }
+
+
+            return new AppUserDtoExtend(user.Id, user.Email!, user.FullName,user.PhoneNumber!);
+        }
+
+        public async Task<Result<IReadOnlyDictionary<string, HospitalAspUserDto>>> GetHospitalUsersByIdsAsync(IEnumerable<string> userIds, CancellationToken cancellationToken)
+        {
+            var ids = userIds.Distinct().ToList();
+
+            if (ids.Count == 0)
+                return new Dictionary<string, HospitalAspUserDto>();
+
+            var users = await _userManager.Users
+                .Where(u => ids.Contains(u.Id))
+                .Select(u => new
+                {
+                    u.Id,
+                    u.Email,
+                    u.PhoneNumber
+                })
+                .ToListAsync(cancellationToken);
+
+            if(users is null)
+            {
+                return InfrastructureErrors.UserNotFound;
+            }
+
+            return users.ToDictionary(
+                u => u.Id,
+                u => new HospitalAspUserDto(u.Email!, u.PhoneNumber!, u.Id));
+                
         }
     }
 }
