@@ -24,6 +24,12 @@ namespace BloodBank.Infrastructure.Data.Configurationcs
                 .HasConversion<string>()
                 ;//.HasMaxLength(20);
 
+            b.Property(x => x.BirthDate).HasColumnType("date");
+            b.Property(x => x.Gender).HasMaxLength(16);
+            b.Property(x => x.ChronicConditions).HasMaxLength(2000);
+            b.Property(x => x.CurrentMedication).HasMaxLength(2000);
+            b.Property(x => x.EmergencyContact).HasMaxLength(200);
+
             b.ConfigureLocation(required: false);
             b.ConfigureArea();
 

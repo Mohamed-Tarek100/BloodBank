@@ -126,5 +126,16 @@ namespace BloodBank.Domain.Features.Hospital
             return Result.Result.Updated;
         }
 
+        public Result<Updated>UpdateBeds(int number)
+        {
+            if(number <0)
+            {
+                return HospitalErrors.InvalidNumberBeds;
+            }
+            Beds=number;
+            return Result.Result.Updated;
+
+        }
+
     }
 }

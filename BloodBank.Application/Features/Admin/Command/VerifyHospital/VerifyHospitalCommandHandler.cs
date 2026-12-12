@@ -34,9 +34,9 @@ namespace BloodBank.Application.Features.Admin.Command.VerifyHospital
 
             await _context.SaveChangesAsync(cancellationToken);
 
-            await _cache.RemoveByTagAsync("hospitals", cancellationToken);
+            await _cache.RemoveByTagAsync("hospitals", cancellationToken); 
 
-            var response = new HospitalVerificationDto(hospital.Id, hospital.Verified, hospital.Status.ToString().ToLower());
+            var response = new HospitalVerificationDto(hospital.Id, hospital.Verified,hospital.Status.ToString().ToLower());
 
             return response;
 

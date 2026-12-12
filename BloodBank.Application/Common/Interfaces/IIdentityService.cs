@@ -25,6 +25,8 @@ namespace BloodBank.Application.Common.Interfaces
         Task<Result<HospitalAspUserDto>> CreateConfirmedUserAsync(string email,string phone,string fullName,string password,string role,CancellationToken ct);
         Task<Result<HospitalAspUserDto>> UpdateHospitalAspIdentityAsync(string UserId,string? email,string ?phone,CancellationToken ct);
 
+        Task<Result<AppUserDtoExtend>> UpdateUserBasicInfoAsync(string UserId, string? fullName, string? phone, CancellationToken ct);
+
         Task<Result< IReadOnlyDictionary<string, HospitalAspUserDto>>>GetHospitalUsersByIdsAsync(
         IEnumerable<string> userIds,
         CancellationToken cancellationToken);

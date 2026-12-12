@@ -23,7 +23,7 @@ namespace BloodBank.Application.Features.Admin.Mapper
                 Email = aspUserDto.email,
                 License = entity.License,
                 Beds = entity.Beds,
-                Status = entity.Status.ToString(),
+                Status = entity.Status.ToString().ToLowerInvariant(),
                 Verified = entity.Verified,
                 Latitude = entity.Location.Latitude,
                 Longitude = entity.Location.Longitude,

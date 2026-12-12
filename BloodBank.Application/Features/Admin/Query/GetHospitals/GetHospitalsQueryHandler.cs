@@ -79,7 +79,7 @@ namespace BloodBank.Application.Features.Admin.Query.GetHospitals
                     CreatedAt = h.CreatedAtUtc,
                     Email = user?.email,
                     Phone = user?.phone,
-                    Status = h.Status.ToString(),
+                    Status = h.Status.ToString().ToLowerInvariant(),
                     Verified = h.Verified,
                     Governorate=h.Area.Governorate,
                     License=h.License,

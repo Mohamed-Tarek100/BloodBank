@@ -24,7 +24,20 @@ namespace BloodBank.Infrastructure.Data.Configurationcs
                 .HasConversion<string>()
                 .HasMaxLength(20);
 
-            
+
+            builder.Property(x => x.BirthDate).HasColumnType("date");
+            builder.Property(x => x.Gender).HasMaxLength(16);
+            builder.Property(x => x.WeightKg).HasColumnType("decimal(5,2)");
+            builder.Property(x => x.LastDonationDate).HasColumnType("date");
+            builder.Property(x => x.Availability).IsRequired().HasMaxLength(16).HasDefaultValue("available");
+            builder.Property(x => x.MaxDistanceKm).HasDefaultValue(20);
+            builder.Property(x => x.EmergencyNotifications).HasDefaultValue(true);
+            builder.Property(x => x.ChronicConditions).HasMaxLength(2000);
+            builder.Property(x => x.CurrentMedication).HasMaxLength(2000);
+            builder.Property(x => x.EmergencyContact).HasMaxLength(200);
+            builder.Property(x => x.BaseDistanceKm).HasColumnType("decimal(6,2)").HasDefaultValue(5m);
+            builder.Property(x => x.ResponseRate).HasDefaultValue(50);
+
             builder.HasIndex(x => x.BloodType);
 
             builder.ConfigureLocation(required: false);

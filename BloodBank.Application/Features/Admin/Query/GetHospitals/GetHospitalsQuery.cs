@@ -12,12 +12,12 @@ using System.Text;
 namespace BloodBank.Application.Features.Admin.Query.GetHospitals
 {
     public sealed record GetHospitalsQuery(
-    int Page,
-    int PageSize,
-    string? SearchTerm,
-    HospitalStatus? Status,
+    int Page = 1,
+    int PageSize = 20,
     string Sort = "CREATED",
-    string Dir = "desc"
+    string Dir = "desc",
+    string? SearchTerm = null,
+    HospitalStatus? Status = null
 ) : ICachedQuery<Result<PaginatedList<HospitalDto>>>
     {
         public string CacheKey =>

@@ -383,5 +383,34 @@ namespace BloodBank.Infrastructure.Identity
 
 
         }
+
+        public async Task<Result<AppUserDtoExtend>> UpdateUserBasicInfoAsync(string UserId, string? fullName, string? phone, CancellationToken ct)
+        {
+            var user = await _userManager.FindByIdAsync(UserId);
+
+            if (user is null)
+                return Error.NotFound("User.NotFound", "This user was not found.");
+
+            if (!string.IsNullOrWhiteSpace(fullName))
+                user.FullName = fullName.Trim();
+
+            if (!string.IsNullOrWhiteSpace(phone))
+            {
+                var phoneExists = await _userManager.Users
+                    .AnyAsync(x => x.PhoneNumber == phone && x.Id != UserId, ct);
+
+                if (phoneExists)
+                    return Error.Conflict("Phone.Exist", "Phone is already used.");
+
+                user.PhoneNumber = phone.Trim();
+            }
+
+            var result = await _userManager.UpdateAsync(user);
+
+            if (!result.Succeeded)
+                return Error.Unexpected("User.Update.Failed", "User update failed.");
+
+            return new AppUserDtoExtend(user.Id, user.Email!, user.FullName, user.PhoneNumber!);
+        }
     }
 }

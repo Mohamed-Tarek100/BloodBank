@@ -67,7 +67,7 @@ namespace BloodBank.Application.Features.Admin.Command.UpdateHospital
 
             if(!string.IsNullOrWhiteSpace(request.name))
             {
-                var isNameexist =await _context.Hospitals.AsNoTracking().AnyAsync(x => x.Name == request.name, cancellationToken);
+                var isNameexist =await _context.Hospitals.AnyAsync(x => x.Name == request.name, cancellationToken);
                 if(isNameexist)
                 {
                     return ApplicationErrors.NameExist;

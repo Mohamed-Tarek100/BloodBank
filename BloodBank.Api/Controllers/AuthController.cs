@@ -3,6 +3,7 @@ using BloodBank.Application.Features.Identity.Command.ForgetPassword;
 using BloodBank.Application.Features.Identity.Command.Register;
 using BloodBank.Application.Features.Identity.Command.ResetPassword;
 using BloodBank.Application.Features.Identity.Query.GenerateToken;
+using BloodBank.Application.Features.Identity.Query.Get_Me;
 using BloodBank.Application.Features.Identity.Query.RefreshToken;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
@@ -84,7 +85,13 @@ namespace BloodBank.Api.Controllers
             return Ok("Patient access granted");
         }
 
-
+        [HttpGet("me")]
+        [Authorize]
+        public async Task<IActionResult> Me(CancellationToken cancellationToken)
+        {
+            var result = await sender.Send(new GetMeQuery(), cancellationToken);
+            return result.Match(x => Success(x, "Current user retrieved successfully."), Problem);
+        }
 
 
     }

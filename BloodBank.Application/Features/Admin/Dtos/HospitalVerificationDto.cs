@@ -5,6 +5,8 @@ using System.Text;
 
 namespace BloodBank.Application.Features.Admin.Dtos
 {
-    public sealed record HospitalVerificationDto(Guid Id, bool Verified, string Status);
-    
+    public sealed record HospitalVerificationDto(Guid Id, bool Verified,string Status);
+
+   
+
 }

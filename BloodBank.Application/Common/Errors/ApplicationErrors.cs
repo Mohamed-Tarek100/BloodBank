@@ -14,5 +14,8 @@ namespace BloodBank.Application.Common.Errors
         public static Error RefreshTokenExpire => Error.Conflict("RefreshToken.Expired", "Refresh Token Is Expired");
         public static Error HospitalNotFound => Error.Conflict("Hospital.Not Found", "Hospital Not Found In Data Base !");
         public static Error NameExist => Error.Conflict("Name.Exist", "Name Is already used");
+        public static Error ProfileNotFound => Error.NotFound("Profile.NotFound", "Profile was not found for this user.");
+        public static Error ProfileUpdateNotSupported => Error.Validation("Profile.Role.NotSupported", "Profile update is not available for this role.");
+        public static Error InvalidBloodType => Error.Validation("BloodType.Invalid", "Blood type must be one of A+, A-, B+, B-, AB+, AB-, O+, O-.");
     }
 }

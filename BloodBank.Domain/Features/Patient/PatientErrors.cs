@@ -15,6 +15,10 @@ namespace BloodBank.Domain.Features.Patient
             Error.Validation("Patient.BloodType.Invalid", "Patient Blood Type Is Invalid");
         public static readonly Error AreaIsRequired =
             Error.Validation("Area.Required", "Area Is Required");
+        public static readonly Error InvalidBirthDate =
+            Error.Validation("Patient.BirthDate.Invalid", "Birth date cannot be in the future.");
+        public static readonly Error InvalidGender =
+            Error.Validation("Patient.Gender.Invalid", "Gender must be Male or Female.");
 
     }
 }
