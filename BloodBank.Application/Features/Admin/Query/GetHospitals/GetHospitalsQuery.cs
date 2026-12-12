@@ -16,7 +16,7 @@ namespace BloodBank.Application.Features.Admin.Query.GetHospitals
     int PageSize,
     string? SearchTerm,
     HospitalStatus? Status,
-    string Sort = "CRETED",
+    string Sort = "CREATED",
     string Dir = "desc"
 ) : ICachedQuery<Result<PaginatedList<HospitalDto>>>
     {

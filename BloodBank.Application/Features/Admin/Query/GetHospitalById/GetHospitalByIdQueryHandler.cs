@@ -21,7 +21,7 @@ namespace BloodBank.Application.Features.Admin.Query.GetHospitalById
         public async Task<Result<HospitalDto>> Handle(GetHospitalByIdQuery request, CancellationToken cancellationToken)
         {
            var hospital= await _context.Hospitals
-                .Include(x=>x.Location).Include(x=>x.Area)
+               
                 .AsNoTracking()
                 .FirstOrDefaultAsync(x=>x.Id== request.Id,cancellationToken);
             if(hospital is null)

@@ -14,7 +14,7 @@ namespace BloodBank.Application.Features.Admin.Query.GetHospitalById
 
         public string CacheKey => $"hospital:{Id}";
 
-        public string[] Tags => ["hospital"];
+        public string[] Tags => ["hospitals"];
 
         public TimeSpan Expiration => TimeSpan.FromMinutes(10);
     }

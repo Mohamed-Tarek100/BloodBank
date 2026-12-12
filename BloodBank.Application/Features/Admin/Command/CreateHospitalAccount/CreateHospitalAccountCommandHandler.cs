@@ -49,7 +49,7 @@ namespace BloodBank.Application.Features.Admin.Command.CreateHospitalAccount
                 return aspUser.Errors;
 
             // 4. Create Hospital
-            var hospitalProfile = Hospital.Create(
+            var hospitalProfile = Domain.Features.Hospital.Hospital.Create(
                 Guid.NewGuid(),
                 request.HospitalName,
                 request.description,
@@ -70,11 +70,15 @@ namespace BloodBank.Application.Features.Admin.Command.CreateHospitalAccount
 
 
             // 5. Map Response
+            await _context.Hospitals.AddAsync(hospitalProfile.Value);
+
+            await _context.SaveChangesAsync(cancellationToken);
+
+            
             var response = hospitalProfile.Value.ToDto(aspUser.Value);
 
-            await _context.Hospitals.AddAsync(hospitalProfile.Value);
-            await _context.SaveChangesAsync(cancellationToken);
-            await _cache.RemoveByTagAsync("hospital",cancellationToken);
+            await _cache.RemoveByTagAsync("hospitals", cancellationToken);
+          
 
             return response;
 

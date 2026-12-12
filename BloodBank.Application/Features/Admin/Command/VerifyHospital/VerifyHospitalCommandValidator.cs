@@ -12,6 +12,10 @@ namespace BloodBank.Application.Features.Admin.Command.VerifyHospital
             RuleFor(x => x.Id)
                 .NotEmpty()
                 .WithMessage("Id is required");
+
+            RuleFor(x => x.verified)
+                .NotEmpty()
+                .WithMessage("Verified Is required");
         }
     }
 }

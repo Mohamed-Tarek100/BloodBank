@@ -1,4 +1,5 @@
 ﻿using BloodBank.Application.Features.Admin.Command.CreateHospitalAccount;
+using BloodBank.Application.Features.Admin.Command.UpdateHospital;
 using BloodBank.Application.Features.Admin.Command.VerifyHospital;
 using BloodBank.Application.Features.Admin.Query.GetHospitalById;
 using BloodBank.Application.Features.Admin.Query.GetHospitals;
@@ -16,21 +17,9 @@ namespace BloodBank.Api.Controllers
     {
 
         [HttpPost("hospital")]
-        public async Task<IActionResult> CreateHospitalAccount([FromBody] CreateHospitalAccountCommand request, CancellationToken cancellationToken)
+        public async Task<IActionResult> CreateHospitalAccount([FromBody] CreateHospitalAccountCommand command, CancellationToken cancellationToken)
         {
-            var command = new CreateHospitalAccountCommand(request.HospitalName,
-                request.City,
-                request.License,
-                request.Address,
-                request.Phone,
-                request.Email,
-                request.Governorate,
-                request.description,
-                request.Latitude,
-                request.Longitude,
-                request.beds,
-                request.Password);
-
+           
             var result = await sender.Send(command, cancellationToken);
 
             return result.Match(
@@ -70,12 +59,31 @@ namespace BloodBank.Api.Controllers
         }
 
         [HttpPatch("hospitals/{id:guid}/verify")]
-        public async Task<IActionResult>VerifyHospital([FromRoute]Guid id,CancellationToken cancellationToken)
+        public async Task<IActionResult>VerifyHospital([FromRoute]Guid id, [FromBody] VerifyHospitalRequest verified, CancellationToken cancellationToken)
         {
-            var command = new VerifyHospitalCommand(id);
+            var command = new VerifyHospitalCommand(id,verified);
             var result=await sender.Send(command, cancellationToken);
 
             return result.Match(x => Success(x, "Verified Go Successfully"),Problem);
+        }
+        [HttpPatch("hospitals/{id:guid}")]
+        public async Task<IActionResult>UpdateHospital([FromRoute]Guid id, [FromBody]UpdateHospitalCommand request, CancellationToken cancellationToken)
+        {
+            var command = new UpdateHospitalCommand(
+                id,
+                request.name,
+                request.License,
+                request.Phone,
+                request.Email,
+                request.Beds,
+                request.City,
+                request.Governorate,
+                request.Latitude,
+                request.Longitude,
+                request.Address);
+            var result=await sender.Send(command, cancellationToken);
+
+            return result.Match(x => Success(x, "Update Go Successfully"),Problem);
         }
 
 

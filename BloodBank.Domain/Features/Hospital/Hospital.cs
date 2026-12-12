@@ -91,9 +91,40 @@ namespace BloodBank.Domain.Features.Hospital
         public void Verify()
         {
             Verified = true;
+            Status = HospitalStatus.Active;
+        }
+        public void UnVerify()
+        {
+            Verified = false;
+           
         }
 
+        public Result<Updated> UpdateDetails(Area? area, Location? location, int? beds,string?name,string? license)
+        {
+            if (beds.HasValue && beds.Value < 0)
+                return HospitalErrors.InvalidNumberBeds;
 
+            if (area is not null)
+                Area = area;
+
+            if (location is not null)
+                Location = location;
+
+            if (beds.HasValue)
+                Beds = beds.Value;
+
+            if(!string.IsNullOrWhiteSpace(name))
+            {
+                Name = name.Trim();
+            }
+
+            if(!string.IsNullOrWhiteSpace(license))
+            {
+                License = license.Trim();
+            }
+
+            return Result.Result.Updated;
+        }
 
     }
 }

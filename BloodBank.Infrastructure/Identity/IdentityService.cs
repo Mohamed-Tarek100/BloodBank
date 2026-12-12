@@ -1,4 +1,5 @@
-﻿using BloodBank.Application.Common.Errors;
+﻿using Azure.Core;
+using BloodBank.Application.Common.Errors;
 using BloodBank.Application.Common.Interfaces;
 using BloodBank.Application.Common.Models;
 using BloodBank.Application.Features.Admin.Dtos;
@@ -338,6 +339,49 @@ namespace BloodBank.Infrastructure.Identity
                 u => u.Id,
                 u => new HospitalAspUserDto(u.Email!, u.PhoneNumber!, u.Id));
                 
+        }
+
+        public async Task<Result<HospitalAspUserDto>> UpdateHospitalAspIdentityAsync(string UserId, string? email, string? phone, CancellationToken ct)
+        {
+            var user = await _userManager.FindByIdAsync(UserId);
+
+            if(user is null)
+            {
+                return InfrastructureErrors.UserNotFound;
+            }
+
+            if(!string.IsNullOrWhiteSpace(email))
+            {
+                
+                var EmailExist = await _userManager.Users.AnyAsync(x => x.Email == email && x.Id != UserId, ct);
+                if (EmailExist)
+                {
+                    return InfrastructureErrors.DuplicatedEmail;
+                }
+                user.Email = email;
+                user.UserName = email;
+            }
+
+            if(!string.IsNullOrWhiteSpace(phone))
+            {
+                var PhoneExist = await _userManager.Users.AnyAsync(x => x.PhoneNumber == phone && x.Id !=UserId, ct);
+                if(PhoneExist)
+                {
+                    return InfrastructureErrors.DuplicatedPhone;
+                }
+                
+                user.PhoneNumber=phone;
+            }
+
+            var result = await _userManager.UpdateAsync(user);
+
+            if (!result.Succeeded)
+                return InfrastructureErrors.IdentityUpdateHospitalFailed;
+
+            return new HospitalAspUserDto(user.Email!, user.PhoneNumber!, user.Id);
+
+
+
         }
     }
 }

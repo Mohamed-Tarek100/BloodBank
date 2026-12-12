@@ -8,7 +8,7 @@ namespace BloodBank.Application.Features.Admin.Mapper
 {
     public static class HospitalMapper
     {
-        public static HospitalDto ToDto(this Hospital entity,HospitalAspUserDto aspUserDto)
+        public static HospitalDto ToDto(this Domain.Features.Hospital.Hospital entity,HospitalAspUserDto aspUserDto)
         {
             ArgumentNullException.ThrowIfNull(entity);
 

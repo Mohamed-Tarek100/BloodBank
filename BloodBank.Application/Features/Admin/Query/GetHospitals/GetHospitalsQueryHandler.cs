@@ -23,8 +23,7 @@ namespace BloodBank.Application.Features.Admin.Query.GetHospitals
         {
             var hospitals = _context.Hospitals
        .AsNoTracking()
-       .Include(x => x.Area)
-       .Include(x => x.Location)
+      
        .AsQueryable();
 
             // 1. Filtering
@@ -101,7 +100,7 @@ namespace BloodBank.Application.Features.Admin.Query.GetHospitals
             return result;
         }
 
-        private IQueryable<Hospital> ApplySorting(IQueryable<Hospital> hospitals, string sort, string dir)
+        private IQueryable<Domain.Features.Hospital.Hospital> ApplySorting(IQueryable<Domain.Features.Hospital.Hospital> hospitals, string sort, string dir)
         {
             var isAscending = dir.Equals("asc",StringComparison.OrdinalIgnoreCase);
 
@@ -123,7 +122,7 @@ namespace BloodBank.Application.Features.Admin.Query.GetHospitals
             };
         }
 
-        private IQueryable<Hospital> ApplySearchTerm(IQueryable<Hospital> hospitals, string searchTerm)
+        private IQueryable<Domain.Features.Hospital.Hospital> ApplySearchTerm(IQueryable<Domain.Features.Hospital.Hospital> hospitals, string searchTerm)
         {
             var normalized = searchTerm.Trim().ToLower();
 
@@ -137,7 +136,7 @@ namespace BloodBank.Application.Features.Admin.Query.GetHospitals
 
         }
 
-        private IQueryable<Hospital> ApplyFilters(IQueryable<Hospital> hospitals, GetHospitalsQuery request)
+        private IQueryable<Domain.Features.Hospital.Hospital> ApplyFilters(IQueryable<Domain.Features.Hospital.Hospital> hospitals, GetHospitalsQuery request)
         {
            if(request.Status.HasValue)
            {

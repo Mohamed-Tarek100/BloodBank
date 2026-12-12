@@ -18,21 +18,25 @@ namespace BloodBank.Application.Features.Admin.Command.VerifyHospital
 
         public async Task<Result<HospitalVerificationDto>> Handle(VerifyHospitalCommand request, CancellationToken cancellationToken)
         {
-            var hospital = await _context.Hospitals.AsNoTracking()
+            var hospital = await _context.Hospitals
                 .FirstOrDefaultAsync(x => x.Id == request.Id, cancellationToken);
+
 
             if(hospital is null)
             {
                 return ApplicationErrors.HospitalNotFound;
             }
+            if (request.verified.Verified)
+                hospital.Verify();
+            else
+                hospital.UnVerify();
 
-            hospital.Verify();
 
             await _context.SaveChangesAsync(cancellationToken);
 
             await _cache.RemoveByTagAsync("hospitals", cancellationToken);
 
-            var response = new HospitalVerificationDto(hospital.Id, hospital.Verified, hospital.Status.ToString());
+            var response = new HospitalVerificationDto(hospital.Id, hospital.Verified, hospital.Status.ToString().ToLower());
 
             return response;
 

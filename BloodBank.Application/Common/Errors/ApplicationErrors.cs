@@ -12,6 +12,7 @@ namespace BloodBank.Application.Common.Errors
         public static Error ExpiredAccessTokenInvalid => Error.Validation("Expired.AccessToken.Invalid", "Expired Access Token Is Invalid");
         public static Error UserIdClaimInvalid => Error.Validation("UserId.Claim.Invalid", "UserId Claim Is Invalid");
         public static Error RefreshTokenExpire => Error.Conflict("RefreshToken.Expired", "Refresh Token Is Expired");
-        public static Error HospitalNotFound => Error.Validation("Hospital.Not Found", "Hospital Not Found In Data Base !");
+        public static Error HospitalNotFound => Error.Conflict("Hospital.Not Found", "Hospital Not Found In Data Base !");
+        public static Error NameExist => Error.Conflict("Name.Exist", "Name Is already used");
     }
 }
