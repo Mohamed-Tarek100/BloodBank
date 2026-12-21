@@ -23,7 +23,9 @@ namespace BloodBank.Infrastructure.Data.Configurationcs
             builder.Property(x => x.BloodType)
                 .HasConversion<string>()
                 .HasMaxLength(20);
-
+            builder.Property(x => x.Gender)
+    .HasConversion<string>()
+    ;
 
             builder.Property(x => x.BirthDate).HasColumnType("date");
             builder.Property(x => x.Gender).HasMaxLength(16);

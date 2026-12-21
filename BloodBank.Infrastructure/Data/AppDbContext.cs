@@ -1,5 +1,6 @@
 ﻿using BloodBank.Application.Common.Interfaces;
 using BloodBank.Domain.Features.Donor;
+using BloodBank.Domain.Features.Donor.DonorProfileHealth;
 using BloodBank.Domain.Features.Hospital;
 using BloodBank.Domain.Features.Identity;
 using BloodBank.Domain.Features.Patient;
@@ -21,6 +22,7 @@ namespace BloodBank.Infrastructure.Data
         public DbSet<Donor> Donors => Set<Donor>();
         public DbSet<Patient> Patients => Set<Patient>();
         public DbSet<Hospital> Hospitals => Set<Hospital>();
+        public DbSet<DonorProfileHealth> DonorProfileHealth => Set<DonorProfileHealth>();
 
 
 

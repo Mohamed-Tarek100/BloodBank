@@ -1,4 +1,5 @@
 ﻿using BloodBank.Domain.Features.Donor;
+using BloodBank.Domain.Features.Donor.DonorProfileHealth;
 using BloodBank.Domain.Features.Hospital;
 using BloodBank.Domain.Features.Identity;
 using BloodBank.Domain.Features.Patient;
@@ -17,6 +18,7 @@ namespace BloodBank.Application.Common.Interfaces
         public DbSet<Donor>Donors  { get; }
         public DbSet<Patient> Patients  { get; }
         public DbSet<Hospital> Hospitals  { get; }
+        public DbSet<DonorProfileHealth> DonorProfileHealth  { get; }
 
 
         Task<int> SaveChangesAsync(CancellationToken cancellationToken);

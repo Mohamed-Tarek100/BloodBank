@@ -15,7 +15,7 @@ namespace BloodBank.Domain.Features.Donor
         public BloodTypes? BloodType { get; private set; }
 
         public DateOnly? BirthDate { get; private set; }
-        public string? Gender { get; private set; }
+        public Gender Gender { get; private set; }
         public decimal? WeightKg { get; private set; }
         public DateOnly? LastDonationDate { get; private set; }
         public string Availability { get; private set; } = "available";
@@ -67,19 +67,19 @@ namespace BloodBank.Domain.Features.Donor
                 Area = area;
         }
 
-        public Result<Updated> UpdateBasicDetails(DateOnly? birthDate, string? gender)
+        public Result<Updated> UpdateBasicDetails(DateOnly? birthDate, Gender gender)
         {
             if (birthDate.HasValue && birthDate.Value > DateOnly.FromDateTime(DateTime.UtcNow))
                 return DonorErrors.InvalidBirthDate;
 
-            if (!string.IsNullOrWhiteSpace(gender) && !ProfileRules.IsValidGender(gender))
-                return DonorErrors.InvalidGender;
+           
 
             if (birthDate.HasValue)
                 BirthDate = birthDate;
 
-            if (!string.IsNullOrWhiteSpace(gender))
-                Gender = ProfileRules.NormalizeGender(gender);
+            Gender= gender;
+
+            
 
             return Result.Result.Updated;
         }

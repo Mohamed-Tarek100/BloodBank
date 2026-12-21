@@ -23,6 +23,77 @@ namespace BloodBank.Infrastructure.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("BloodBank.Domain.Features.BloodRequest.BloodRequest", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset?>("ApprovedAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("BloodType")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DocumentPath")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("HospitalId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("ImagePath")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("LastModifiedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTimeOffset>("LastModifiedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset>("NeededByUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("PatientUserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("ReviewNote")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ReviewerUserId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<int>("UnitsRequested")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Urgency")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    SqlServerKeyBuilderExtensions.IsClustered(b.HasKey("Id"), false);
+
+                    b.HasIndex("PatientUserId");
+
+                    b.HasIndex("Status", "NeededByUtc");
+
+                    b.HasIndex("HospitalId", "Status", "Urgency", "CreatedAtUtc");
+
+                    b.ToTable("BloodRequest");
+                });
+
             modelBuilder.Entity("BloodBank.Domain.Features.Donor.Donor", b =>
                 {
                     b.Property<Guid>("Id")
@@ -71,6 +142,7 @@ namespace BloodBank.Infrastructure.Migrations
                         .HasDefaultValue(true);
 
                     b.Property<string>("Gender")
+                        .IsRequired()
                         .HasMaxLength(16)
                         .HasColumnType("nvarchar(16)");
 
@@ -115,6 +187,150 @@ namespace BloodBank.Infrastructure.Migrations
                         .IsUnique();
 
                     b.ToTable("Donors", (string)null);
+                });
+
+            modelBuilder.Entity("BloodBank.Domain.Features.Donor.DonorProfileHealth.DonorProfileHealth", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("AllergyDetails")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ChronicDiseaseDetails")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<Guid>("DonorId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<bool>("HadRecentSurgery")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("HasAllergy")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("HasAnemia")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("HasChronicDisease")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("HasDonatedBefore")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("LastModifiedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTimeOffset>("LastModifiedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("PregnancyStatus")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PreventionReason")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("PreviousDonationCount")
+                        .HasColumnType("int");
+
+                    b.Property<string>("SurgeryDetails")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("TakesMedicationRegularly")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("WasPreventedFromDonating")
+                        .HasColumnType("bit");
+
+                    b.HasKey("Id");
+
+                    SqlServerKeyBuilderExtensions.IsClustered(b.HasKey("Id"), false);
+
+                    b.HasIndex("DonorId")
+                        .IsUnique();
+
+                    b.ToTable("DonorProfileHealths", (string)null);
+                });
+
+            modelBuilder.Entity("BloodBank.Domain.Features.DonorInvitation.DonorInvitation", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("BloodType")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DeclineReason")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<decimal>("DistanceKm")
+                        .HasColumnType("decimal(6,2)");
+
+                    b.Property<string>("DonorUserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<DateTimeOffset>("ExpiresAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<Guid>("HospitalId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("LastModifiedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTimeOffset>("LastModifiedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<int>("Rank")
+                        .HasColumnType("int");
+
+                    b.Property<Guid>("RequestId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTimeOffset?>("RespondedAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTimeOffset>("SentAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("WithdrawReason")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ExpiresAtUtc");
+
+                    b.HasIndex("HospitalId", "Status");
+
+                    b.HasIndex("RequestId", "DonorUserId")
+                        .IsUnique();
+
+                    b.HasIndex("RequestId", "Status");
+
+                    b.HasIndex("DonorUserId", "Status", "ExpiresAtUtc");
+
+                    b.ToTable("DonorInvitation");
                 });
 
             modelBuilder.Entity("BloodBank.Domain.Features.Hospital.Hospital", b =>
@@ -209,6 +425,61 @@ namespace BloodBank.Infrastructure.Migrations
                         .HasFilter("[Token] IS NOT NULL");
 
                     b.ToTable("RefreshTokens", (string)null);
+                });
+
+            modelBuilder.Entity("BloodBank.Domain.Features.Notification.Notification", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<string>("Body")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Category")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTimeOffset>("CreatedAtUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Data")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsRead")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("LastModifiedBy")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTimeOffset>("LastModifiedUtc")
+                        .HasColumnType("datetimeoffset");
+
+                    b.Property<DateTime?>("ReadAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    SqlServerKeyBuilderExtensions.IsClustered(b.HasKey("Id"), false);
+
+                    b.HasIndex("UserId", "IsRead", "CreatedAtUtc");
+
+                    b.ToTable("Notifications", (string)null);
                 });
 
             modelBuilder.Entity("BloodBank.Domain.Features.Patient.Patient", b =>
@@ -607,6 +878,23 @@ namespace BloodBank.Infrastructure.Migrations
                     b.ToTable("AspNetUserTokens", (string)null);
                 });
 
+            modelBuilder.Entity("BloodBank.Domain.Features.BloodRequest.BloodRequest", b =>
+                {
+                    b.HasOne("BloodBank.Domain.Features.Hospital.Hospital", "Hospital")
+                        .WithMany()
+                        .HasForeignKey("HospitalId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("BloodBank.Infrastructure.Identity.Models.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("PatientUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Hospital");
+                });
+
             modelBuilder.Entity("BloodBank.Domain.Features.Donor.Donor", b =>
                 {
                     b.HasOne("BloodBank.Infrastructure.Identity.Models.AppUser", null)
@@ -667,6 +955,41 @@ namespace BloodBank.Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("Location");
+                });
+
+            modelBuilder.Entity("BloodBank.Domain.Features.Donor.DonorProfileHealth.DonorProfileHealth", b =>
+                {
+                    b.HasOne("BloodBank.Domain.Features.Donor.Donor", null)
+                        .WithOne()
+                        .HasForeignKey("BloodBank.Domain.Features.Donor.DonorProfileHealth.DonorProfileHealth", "DonorId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("BloodBank.Domain.Features.DonorInvitation.DonorInvitation", b =>
+                {
+                    b.HasOne("BloodBank.Domain.Features.Donor.Donor", null)
+                        .WithMany()
+                        .HasForeignKey("DonorUserId")
+                        .HasPrincipalKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("BloodBank.Domain.Features.Hospital.Hospital", "Hospital")
+                        .WithMany()
+                        .HasForeignKey("HospitalId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("BloodBank.Domain.Features.BloodRequest.BloodRequest", "Request")
+                        .WithMany()
+                        .HasForeignKey("RequestId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Hospital");
+
+                    b.Navigation("Request");
                 });
 
             modelBuilder.Entity("BloodBank.Domain.Features.Hospital.Hospital", b =>

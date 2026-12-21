@@ -41,7 +41,7 @@ namespace BloodBank.Application.Features.Identity.Command.Register
                 if (areaResult.IsError)
                     return areaResult.Errors;
 
-                var donorResult = Donor.Create(Guid.NewGuid(),
+                var donorResult =Domain.Features.Donor.Donor.Create(Guid.NewGuid(),
                     registerResult.Value,
                     areaResult.Value
                 );

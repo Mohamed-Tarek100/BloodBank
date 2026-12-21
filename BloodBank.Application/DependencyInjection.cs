@@ -6,7 +6,7 @@ using System.Collections.Generic;
 using System.Reflection;
 using System.Text;
 using BloodBank.Application.Common.Interfaces;
-using BloodBank.Application.Features.Profiles.Services;
+
 
 namespace BloodBank.Application
 {
@@ -16,7 +16,7 @@ namespace BloodBank.Application
         public static IServiceCollection AddApplication(this IServiceCollection services)
         {
             services.AddValidatorsFromAssembly(Assembly.GetExecutingAssembly());
-            services.AddScoped<IProfileBuilder, ProfileBuilder>();
+           
 
             services.AddMediatR(options =>
             {

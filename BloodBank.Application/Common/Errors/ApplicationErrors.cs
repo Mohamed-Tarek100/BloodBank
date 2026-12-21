@@ -8,6 +8,7 @@ namespace BloodBank.Application.Common.Errors
     public static class ApplicationErrors
     {
         public static Error InvalidAdminRegisteration => Error.Validation("Register.Admin.Invlaid", "Admin Can not Create Account ");
+        public static Error DonorNotFound => Error.NotFound("Donor.NotFound", "Donor Not Found");
         public static Error RegisterationGoWrogn => Error.Failure("Register.Failed", "Register is Failed !!");
         public static Error ExpiredAccessTokenInvalid => Error.Validation("Expired.AccessToken.Invalid", "Expired Access Token Is Invalid");
         public static Error UserIdClaimInvalid => Error.Validation("UserId.Claim.Invalid", "UserId Claim Is Invalid");
@@ -17,5 +18,6 @@ namespace BloodBank.Application.Common.Errors
         public static Error ProfileNotFound => Error.NotFound("Profile.NotFound", "Profile was not found for this user.");
         public static Error ProfileUpdateNotSupported => Error.Validation("Profile.Role.NotSupported", "Profile update is not available for this role.");
         public static Error InvalidBloodType => Error.Validation("BloodType.Invalid", "Blood type must be one of A+, A-, B+, B-, AB+, AB-, O+, O-.");
+        public static Error UserNotAuthenticated => Error.Validation("User.NotAuthenticated", "User Is Not Authenticated");
     }
 }
