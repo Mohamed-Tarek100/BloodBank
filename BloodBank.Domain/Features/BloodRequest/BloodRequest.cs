@@ -15,6 +15,8 @@ namespace BloodBank.Domain.Features.BloodRequest
         public Domain.Features.Hospital.Hospital Hospital { get; private set; } = default!;
         public BloodTypes BloodType { get; private set; }
         public int UnitsRequested { get; private set; }
+
+        public string Reason { get; private set; }
         public RequestUrgency Urgency { get; private set; }
         public DateTimeOffset NeededByUtc { get; private set; }
         public BloodRequestStatus Status { get; private set; }
@@ -35,7 +37,10 @@ namespace BloodBank.Domain.Features.BloodRequest
             BloodTypes bloodType,
             int unitsRequested,
             RequestUrgency urgency,
-            DateTimeOffset neededByUtc) : base(id)
+            DateTimeOffset neededByUtc,
+            string imagePath,
+            string? PdfPath,
+            string reason) : base(id)
         {
             HospitalId = hospitalId;
             PatientUserId = patientUserId;
@@ -44,6 +49,9 @@ namespace BloodBank.Domain.Features.BloodRequest
             Urgency = urgency;
             NeededByUtc = neededByUtc;
             Status = BloodRequestStatus.Pending;
+            ImagePath = imagePath;
+            DocumentPath = PdfPath;
+            Reason = reason;
         }
 
         public static Result<BloodRequest> Create(
@@ -53,7 +61,10 @@ namespace BloodBank.Domain.Features.BloodRequest
             BloodTypes bloodType,
             int unitsRequested,
             RequestUrgency urgency,
-            DateTimeOffset neededByUtc)
+            DateTimeOffset neededByUtc,
+            string image,
+            string? pdf,
+            string reason)
         {
             if (hospitalId == Guid.Empty)
                 return BloodRequestErrors.HospitalRequired;
@@ -80,7 +91,7 @@ namespace BloodBank.Domain.Features.BloodRequest
                 bloodType,
                 unitsRequested,
                 urgency,
-                neededByUtc);
+                neededByUtc,image , pdf,reason);
         }
 
         public Result<Updated> Approve(string reviewerUserId, DateTimeOffset now, string? note)

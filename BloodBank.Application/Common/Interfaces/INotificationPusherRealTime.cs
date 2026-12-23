@@ -9,5 +9,7 @@ namespace BloodBank.Application.Common.Interfaces
     {
         Task PushAsync(string userId, NotificationDto notification, CancellationToken ct = default);
         Task PushUnreadCountAsync(string userId, int unreadCount, CancellationToken ct = default);
+       
+
     }
 }

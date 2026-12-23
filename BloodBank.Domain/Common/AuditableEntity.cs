@@ -4,7 +4,7 @@ using System.Text;
 
 namespace BloodBank.Domain.Common
 {
-    public class AuditableEntity
+    public class AuditableEntity:Entity
     {
 
         public Guid Id { get; }

@@ -1,7 +1,9 @@
-﻿using BloodBank.Domain.Features.Donor;
+﻿using BloodBank.Domain.Features.BloodRequest;
+using BloodBank.Domain.Features.Donor;
 using BloodBank.Domain.Features.Donor.DonorProfileHealth;
 using BloodBank.Domain.Features.Hospital;
 using BloodBank.Domain.Features.Identity;
+using BloodBank.Domain.Features.Notification;
 using BloodBank.Domain.Features.Patient;
 using Microsoft.EntityFrameworkCore;
 using System;
@@ -19,6 +21,8 @@ namespace BloodBank.Application.Common.Interfaces
         public DbSet<Patient> Patients  { get; }
         public DbSet<Hospital> Hospitals  { get; }
         public DbSet<DonorProfileHealth> DonorProfileHealth  { get; }
+        public DbSet<BloodRequest> BloodRequests  { get; }
+        public DbSet<Notification> Notifications  { get; }
 
 
         Task<int> SaveChangesAsync(CancellationToken cancellationToken);

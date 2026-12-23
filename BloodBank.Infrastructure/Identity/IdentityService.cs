@@ -6,6 +6,7 @@ using BloodBank.Application.Features.Admin.Dtos;
 using BloodBank.Application.Features.Identity.Dtos;
 using BloodBank.Domain.Features.Result;
 using BloodBank.Infrastructure.BackgroundJobs.Models;
+using BloodBank.Infrastructure.Data;
 using BloodBank.Infrastructure.Errors;
 using BloodBank.Infrastructure.Identity.Constants;
 using BloodBank.Infrastructure.Identity.Models;
@@ -27,7 +28,8 @@ namespace BloodBank.Infrastructure.Identity
         IEmailConfirmationEmailScheduler emailConfirmationEmailScheduler,
         IHttpContextAccessor httpContextAccessor,
         SignInManager<AppUser> signInManager,
-        ISendResetPasswordCodeScheduler sendResetPasswordCodeScheduler) : IIdentityService
+        ISendResetPasswordCodeScheduler sendResetPasswordCodeScheduler,
+        AppDbContext context) : IIdentityService
     {
         private readonly UserManager<AppUser> _userManager = userManager;
         private readonly ILogger<IdentityService> _logger = logger;
@@ -35,6 +37,7 @@ namespace BloodBank.Infrastructure.Identity
         private readonly IHttpContextAccessor _httpContextAccessor = httpContextAccessor;
         private readonly SignInManager<AppUser> _signInManager = signInManager;
         private readonly ISendResetPasswordCodeScheduler _sendResetPasswordCodeScheduler = sendResetPasswordCodeScheduler;
+        private readonly AppDbContext _context = context;
 
         public async Task<Result<string>> Register(string FullName, string Phone, string email, string Governorate, string City,UserTypes userTypes ,string Password)
         {
@@ -412,5 +415,21 @@ namespace BloodBank.Infrastructure.Identity
 
             return new AppUserDtoExtend(user.Id, user.Email!, user.FullName, user.PhoneNumber!);
         }
+
+
+        public async Task<IReadOnlyCollection<string>> GetUserIdsInRoleAsync(string Role, CancellationToken cancellationToken)
+        {
+            IReadOnlyCollection<string> ids = await (
+                                                      from ur in _context.UserRoles
+                                                      join r in _context.Roles on ur.RoleId equals r.Id
+                                                      where r.Name == Role
+                                                      select ur.UserId
+                                                   ).Distinct().ToListAsync(cancellationToken);
+
+            return  ids;
+
+
+        }
+
     }
 }

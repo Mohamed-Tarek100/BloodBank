@@ -101,6 +101,22 @@ namespace BloodBank.Infrastructure
                     IssuerSigningKey = new SymmetricSecurityKey(
                         Encoding.UTF8.GetBytes(jwtSetting!.Secret))
                 };
+
+                options.Events = new JwtBearerEvents
+                {
+                    OnMessageReceived = context =>
+                    {
+                        var accessToken = context.Request.Query["access_token"];
+
+                        if (!string.IsNullOrEmpty(accessToken) &&
+                            context.HttpContext.Request.Path.StartsWithSegments("/hubs"))
+                        {
+                            context.Token = accessToken;
+                        }
+
+                        return Task.CompletedTask;
+                    }
+                };
             });
             
 
@@ -134,6 +150,8 @@ namespace BloodBank.Infrastructure
             services.AddScoped<ISendResetPasswordCodeScheduler,HangfireSendResetPasswordCodeSheduler>();
             services.AddScoped<ITokenService,TokenService>();
             services.AddScoped<IPermissionService,PermissionService>();
+            services.AddScoped<INotificationService,NotificationService>();
+            services.AddScoped<IFileStorage,LocalFileStorage>();
 
             services.AddHttpContextAccessor();
 

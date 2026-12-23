@@ -31,5 +31,9 @@ namespace BloodBank.Application.Common.Interfaces
         IEnumerable<string> userIds,
         CancellationToken cancellationToken);
 
+
+        Task<IReadOnlyCollection<string>> GetUserIdsInRoleAsync(string Role, CancellationToken cancellationToken);
+
     }
+
 }

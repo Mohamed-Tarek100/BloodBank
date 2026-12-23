@@ -19,5 +19,6 @@ namespace BloodBank.Application.Common.Errors
         public static Error ProfileUpdateNotSupported => Error.Validation("Profile.Role.NotSupported", "Profile update is not available for this role.");
         public static Error InvalidBloodType => Error.Validation("BloodType.Invalid", "Blood type must be one of A+, A-, B+, B-, AB+, AB-, O+, O-.");
         public static Error UserNotAuthenticated => Error.Validation("User.NotAuthenticated", "User Is Not Authenticated");
+        public static Error SaveFilesFailed => Error.Failure("Saving Files.Failed", "Save File Failed !");
     }
 }

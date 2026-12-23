@@ -1,5 +1,6 @@
 
 using BloodBank.Api;
+using BloodBank.Api.Hub;
 using BloodBank.Application;
 using BloodBank.Infrastructure;
 using Hangfire;
@@ -40,7 +41,7 @@ namespace BloodBank
 
 
             app.MapControllers();
-
+            app.MapHub<NotificationHub>("/hubs/notifications");
             app.Run();
         }
     }

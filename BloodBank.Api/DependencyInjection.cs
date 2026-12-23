@@ -1,4 +1,5 @@
-﻿using BloodBank.Api.Services;
+﻿using BloodBank.Api.Hub;
+using BloodBank.Api.Services;
 using BloodBank.Application.Common.Interfaces;
 
 namespace BloodBank.Api
@@ -12,8 +13,13 @@ namespace BloodBank.Api
             services.AddCustomProblemDetails()
                 .AddIdentityInfrastructure();
             services.AddOutputCache();
-            
 
+            services.AddSignalR();
+
+            services.AddScoped<INotificationPusherRealTime, SignalRNotificationPusher>();
+            services.AddHttpContextAccessor();
+
+            services.AddScoped<IUser, CurrentUser>();
 
 
             return services;
