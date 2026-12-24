@@ -34,8 +34,9 @@ namespace BloodBank
             {
             });
 
-            app.UseHttpsRedirection();
             app.UseCors("AllowFrontend");
+            app.UseHttpsRedirection();
+           
             app.UseApi();
             app.UseAuthentication();
             app.UseAuthorization();
