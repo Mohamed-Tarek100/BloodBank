@@ -486,3 +486,7 @@ $RECYCLE.BIN/
 # Local environment settings
 **/appsettings.Development.json
 **/appsettings.Production.json
+
+#Ignore uploaded user files
+BloodBank.Api/uploads/
+
