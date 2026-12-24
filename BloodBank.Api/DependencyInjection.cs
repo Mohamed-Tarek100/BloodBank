@@ -15,6 +15,20 @@ namespace BloodBank.Api
                 .AddIdentityInfrastructure();
             services.AddOutputCache();
 
+            services.AddCors(options =>
+            {
+                options.AddPolicy("AllowFrontend", policy =>
+                {
+                    policy
+                        .WithOrigins("http://localhost:4200")
+                        .AllowAnyHeader()
+                        .AllowAnyMethod()
+                        .AllowCredentials();
+                });
+                
+            });
+
+
             services.AddSignalR();
 
             services.AddScoped<INotificationPusherRealTime, SignalRNotificationPusher>();
