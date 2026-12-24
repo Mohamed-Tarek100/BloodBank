@@ -11,11 +11,13 @@ namespace BloodBank.Domain.Features.BloodRequest
     {
 
         public string PatientUserId { get; private set; } = default!;
+        public Guid PatientProfileId { get; private set; } 
         public Guid HospitalId { get; private set; }
         public Domain.Features.Hospital.Hospital Hospital { get; private set; } = default!;
         public BloodTypes BloodType { get; private set; }
         public int UnitsRequested { get; private set; }
 
+        public int RequestNumber { get; private set; }
         public string Reason { get; private set; }
         public RequestUrgency Urgency { get; private set; }
         public DateTimeOffset NeededByUtc { get; private set; }
@@ -34,6 +36,7 @@ namespace BloodBank.Domain.Features.BloodRequest
             Guid id,
             Guid hospitalId,
             string patientUserId,
+            Guid patientprofileid,
             BloodTypes bloodType,
             int unitsRequested,
             RequestUrgency urgency,
@@ -44,6 +47,7 @@ namespace BloodBank.Domain.Features.BloodRequest
         {
             HospitalId = hospitalId;
             PatientUserId = patientUserId;
+            PatientProfileId = patientprofileid;
             BloodType = bloodType;
             UnitsRequested = unitsRequested;
             Urgency = urgency;
@@ -58,6 +62,7 @@ namespace BloodBank.Domain.Features.BloodRequest
             Guid id,
             Guid hospitalId,
             string patientUserId,
+            Guid patientprofileid,
             BloodTypes bloodType,
             int unitsRequested,
             RequestUrgency urgency,
@@ -87,7 +92,9 @@ namespace BloodBank.Domain.Features.BloodRequest
             return new BloodRequest(
                 id,
                 hospitalId,
+                
                 patientUserId.Trim(),
+                patientprofileid,
                 bloodType,
                 unitsRequested,
                 urgency,

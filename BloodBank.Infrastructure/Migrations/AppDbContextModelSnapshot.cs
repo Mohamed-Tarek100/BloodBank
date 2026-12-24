@@ -60,9 +60,22 @@ namespace BloodBank.Infrastructure.Migrations
                     b.Property<DateTimeOffset>("NeededByUtc")
                         .HasColumnType("datetimeoffset");
 
+                    b.Property<Guid>("PatientProfileId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<string>("PatientUserId")
                         .IsRequired()
                         .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("RequestNumber")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("RequestNumber"), 1000L);
 
                     b.Property<string>("ReviewNote")
                         .HasColumnType("nvarchar(max)");
@@ -91,7 +104,7 @@ namespace BloodBank.Infrastructure.Migrations
 
                     b.HasIndex("HospitalId", "Status", "Urgency", "CreatedAtUtc");
 
-                    b.ToTable("BloodRequest");
+                    b.ToTable("BloodRequests");
                 });
 
             modelBuilder.Entity("BloodBank.Domain.Features.Donor.Donor", b =>
@@ -523,6 +536,10 @@ namespace BloodBank.Infrastructure.Migrations
 
                     b.Property<DateTimeOffset>("LastModifiedUtc")
                         .HasColumnType("datetimeoffset");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTimeOffset?>("ProfileCompletedAt")
                         .HasColumnType("datetimeoffset");

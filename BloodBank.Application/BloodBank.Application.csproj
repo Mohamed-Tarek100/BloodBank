@@ -20,9 +20,6 @@
   <ItemGroup>
     <Folder Include="Features\Admin\Dto\" />
     <Folder Include="Features\NewFolder\" />
-    <Folder Include="Features\Notification\Command\" />
-    <Folder Include="Features\Notification\Query\" />
-    <Folder Include="Features\PatientRequest\Query\" />
   </ItemGroup>
 
 </Project>

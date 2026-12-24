@@ -152,7 +152,7 @@ namespace BloodBank.Infrastructure
             services.AddScoped<IPermissionService,PermissionService>();
             services.AddScoped<INotificationService,NotificationService>();
             services.AddScoped<IFileStorage,LocalFileStorage>();
-
+            services.AddSingleton(TimeProvider.System); 
             services.AddHttpContextAccessor();
 
 

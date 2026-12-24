@@ -9,7 +9,8 @@ namespace BloodBank.Application.Features.PatientRequest.Dtos
         public Guid Id { get; set; }
 
         public string? RequestNumber { get; set; }
-
+        public string PatientName { get; set; }
+        
         public string Status { get; set; } = string.Empty;
         //c
         public string Urgency { get; set; } = string.Empty;

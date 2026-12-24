@@ -9,5 +9,7 @@ namespace BloodBank.Application.Common.Interfaces
     {
         Task<string> SaveAsync(FileDto file, string folder, CancellationToken ct = default);
         Task DeleteAsync(string path, CancellationToken ct = default);
+
+         string? GetUrl(string? path);
     }
 }

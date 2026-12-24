@@ -62,6 +62,7 @@ namespace BloodBank.Application.Features.Identity.Command.Register
 
                 var patientResult = Patient.Create(Guid.NewGuid(),
                     registerResult.Value,
+                    request.FullName.Trim(),
                     areaResult.Value
                 );
 

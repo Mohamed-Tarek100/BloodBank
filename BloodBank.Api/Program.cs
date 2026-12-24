@@ -35,7 +35,7 @@ namespace BloodBank
             });
 
             app.UseHttpsRedirection();
-
+            app.UseApi();
             app.UseAuthentication();
             app.UseAuthorization();
 

@@ -1,24 +1,33 @@
 ﻿using BloodBank.Application.Common.Errors;
 using BloodBank.Application.Common.Interfaces;
 using BloodBank.Application.Features.PatientRequest.Dtos;
+using BloodBank.Domain.Common;
 using BloodBank.Domain.Features.BloodRequest;
 using BloodBank.Domain.Features.BloodRequest.Enums;
 using BloodBank.Domain.Features.BloodRequest.Event;
+using BloodBank.Domain.Features.Hospital;
 using BloodBank.Domain.Features.Result;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Hybrid;
 using System;
 using System.Collections.Generic;
 using System.Text;
 
 namespace BloodBank.Application.Features.PatientRequest.Command.CreateBloodRequest
 {
-    public class CreateBloodRequestCommandHandler(IAppDbContext context, IFileStorage fileStorage, IUser user,IIdentityService identityService) : IRequestHandler<CreateBloodRequestCommand, Result<PatientBloodRequestDto>>
+    public class CreateBloodRequestCommandHandler(
+        IAppDbContext context,
+        IFileStorage fileStorage,
+        IUser user,
+        IIdentityService identityService,
+        HybridCache cache) : IRequestHandler<CreateBloodRequestCommand, Result<PatientBloodRequestDto>>
     {
         private readonly IAppDbContext _context = context;
         private readonly IFileStorage _fileStorage = fileStorage;
         private readonly IUser _user = user;
         private readonly IIdentityService _identityService = identityService;
+        private readonly HybridCache _cache = cache;
 
         public async Task<Result<PatientBloodRequestDto>> Handle(CreateBloodRequestCommand request, CancellationToken cancellationToken)
         {
@@ -30,6 +39,11 @@ namespace BloodBank.Application.Features.PatientRequest.Command.CreateBloodReque
             if (hospital is null)
             {
                 return ApplicationErrors.HospitalNotFound;
+            }
+
+            if(!hospital.Verified||hospital.Status!=HospitalStatus.Active)
+            {
+                return ApplicationErrors.HospitalNotActive;
             }
 
 
@@ -45,6 +59,11 @@ namespace BloodBank.Application.Features.PatientRequest.Command.CreateBloodReque
                 return ApplicationErrors.UserNotAuthenticated;
             }
 
+            var patientProfileId = await _context.Patients
+                .AsNoTracking()
+                .Where(p => p.UserId == patientId)
+                .Select(p => p.Id)
+                .FirstOrDefaultAsync(cancellationToken);
 
 
             string? imagePath = null;
@@ -69,7 +88,8 @@ namespace BloodBank.Application.Features.PatientRequest.Command.CreateBloodReque
 
             var bloodRequest = BloodRequest.Create(Guid.NewGuid(),
                 hospital.Id,
-                _user.Id!,
+                patientId,
+                patientProfileId,
                 request.BloodTypes,
                 request.BloodUnits,
                 request.Urgency,
@@ -98,22 +118,29 @@ namespace BloodBank.Application.Features.PatientRequest.Command.CreateBloodReque
 
             var created = bloodRequest.Value;
 
+           
+
+            await _context.SaveChangesAsync(cancellationToken);
+            await _cache.RemoveByTagAsync("blood-requests");
+
             var resultDto = new PatientBloodRequestDto
             {
+
                 Id = created.Id,
-                RequestNumber = null,                       
-                Status = created.Status.ToString(),
-                Urgency = created.Urgency.ToString(),
-                BloodType = created.BloodType.ToString(),
+                RequestNumber = $"REQ-{created.RequestNumber}",
+                Status = created.Status.ToString().ToLowerInvariant(),
+                Urgency = created.Urgency.ToString().ToLowerInvariant(),
+                BloodType = created.BloodType.ToDisplay(),
                 UnitsRequested = created.UnitsRequested,
                 NeededByUtc = created.NeededByUtc.UtcDateTime,
-                Reason = request.Reason,                    
+                Reason = created.Reason,
                 EmergencyJustification = null,
-
+                ImagePath = _fileStorage.GetUrl(created.ImagePath)!,
+                DocumentPath =_fileStorage.GetUrl( created.DocumentPath),
                 Hospital = new HospitalSummaryDto
                 {
                     Id = hospital.Id,
-                    Name = hospitalAsp.Value.FullName,
+                    Name = hospital.Name,
                     City = hospital.Area?.City,
                     Address = hospital.Location.Address,
                     Phone = hospitalAsp.Value.Phone,
@@ -121,7 +148,7 @@ namespace BloodBank.Application.Features.PatientRequest.Command.CreateBloodReque
                     Longtiude = hospital.Location?.Longitude ?? 0
                 },
 
-                ApprovedAtUtc =null,
+                ApprovedAtUtc = null,
                 RejectedAtUtc = null,
                 CancelledAtUtc = null,
                 RejectReason = null,
@@ -134,8 +161,6 @@ namespace BloodBank.Application.Features.PatientRequest.Command.CreateBloodReque
                 CreatedAtUtc = created.CreatedAtUtc.UtcDateTime,
                 UpdatedAtUtc = created.LastModifiedUtc.UtcDateTime
             };
-
-            await _context.SaveChangesAsync(cancellationToken);
 
             return resultDto;
 

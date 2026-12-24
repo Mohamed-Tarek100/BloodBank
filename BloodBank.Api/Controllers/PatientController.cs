@@ -2,6 +2,7 @@
 using BloodBank.Application.Features.Donor.Command.SteupDonorHelthProfile;
 using BloodBank.Application.Features.PatientRequest.Command.CreateBloodRequest;
 using BloodBank.Application.Features.PatientRequest.Dtos;
+using BloodBank.Application.Features.PatientRequest.Query.GetBloodRequestById;
 using MediatR;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -32,7 +33,19 @@ namespace BloodBank.Api.Controllers
 
             var result = await sender.Send(command, cancellationToken);
 
-            return result.Match(x => Success(x, "Blood request created successfully"), Problem);
+            return result.Match(x => CreatedResponse(x,"Blood Request created successfully."),Problem);
+
+        }
+
+
+        [Authorize(Roles = "Patient")]
+        [HttpGet("requests/{id:guid}")]
+        public async Task<IActionResult> GetPatientBloodRequest([FromRoute]Guid id,CancellationToken cancellationToken)
+        {
+
+            var result = await sender.Send(new GetBloodRequestByIdQuery(id), cancellationToken);
+
+            return result.Match(x => Success(x, "Blood request retrived successfully"), Problem);
         }
     }
 }

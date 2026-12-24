@@ -1,6 +1,7 @@
 ﻿using BloodBank.Api.Hub;
 using BloodBank.Api.Services;
 using BloodBank.Application.Common.Interfaces;
+using Microsoft.Extensions.FileProviders;
 
 namespace BloodBank.Api
 {
@@ -42,6 +43,20 @@ namespace BloodBank.Api
             services.AddScoped<IUser, CurrentUser>();
 
             return services;
+        }
+
+        public static WebApplication UseApi(this WebApplication app)
+        {
+            var uploadsPath = Path.Combine(app.Environment.ContentRootPath, "uploads");
+            Directory.CreateDirectory(uploadsPath);
+
+            app.UseStaticFiles(new StaticFileOptions
+            {
+                FileProvider = new PhysicalFileProvider(uploadsPath),
+                RequestPath = "/uploads"
+            });
+
+            return app;
         }
     }
 }

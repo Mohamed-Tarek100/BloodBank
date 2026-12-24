@@ -20,7 +20,9 @@ namespace BloodBank.Infrastructure.Data.Configurationcs
 
             builder.Property(x => x.Urgency).HasConversion<string>();
             builder.Property(x => x.Status).HasConversion<string>();
-            
+
+            builder.Property(x => x.RequestNumber)
+    .UseIdentityColumn(1000, 1);
 
             builder.HasOne(x => x.Hospital)
                 .WithMany()

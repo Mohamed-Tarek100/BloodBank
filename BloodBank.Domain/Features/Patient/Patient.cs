@@ -12,6 +12,7 @@ namespace BloodBank.Domain.Features.Patient
     {
         public string UserId { get; private set; } = default!;
 
+        public  string Name { get; private set; }
         public Location? Location { get; private set; }
 
         public BloodTypes? BloodTypes { get; private set; }
@@ -26,16 +27,17 @@ namespace BloodBank.Domain.Features.Patient
 
         private Patient() { }
 
-        private Patient(Guid id, string userId, Area area, Location? location, BloodTypes? bloodTypes) : base(id)
+        private Patient(Guid id, string userId,string name ,Area area, Location? location, BloodTypes? bloodTypes) : base(id)
         {
             UserId = userId;
+            Name = name;
             Area = area;
             Location = location;
             BloodTypes = bloodTypes;
             CreatedAtUtc = DateTimeOffset.UtcNow;
         }
 
-        public static Result<Patient> Create(Guid id, string userId, Area area, Location? location = null, BloodTypes? bloodType = null)
+        public static Result<Patient> Create(Guid id, string userId,string name, Area area, Location? location = null, BloodTypes? bloodType = null)
         {
             if (string.IsNullOrWhiteSpace(userId))
                 return PatientErrors.UserIdRequired;
@@ -45,7 +47,7 @@ namespace BloodBank.Domain.Features.Patient
             if (area is null)
                 return PatientErrors.AreaIsRequired;
 
-            return new Patient(id, userId, area, location, bloodType);
+            return new Patient(id, userId,name, area, location, bloodType);
         }
 
         public Result<Updated> UpdateLocation(Location location)
