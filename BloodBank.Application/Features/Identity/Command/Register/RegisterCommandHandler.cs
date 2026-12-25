@@ -12,18 +12,20 @@ using System.Text;
 
 namespace BloodBank.Application.Features.Identity.Command.Register
 {
-    public class RegisterCommandHandler(IIdentityService identityService,IAppDbContext context) : IRequestHandler<RegisterCommand, Result>
+    public class RegisterCommandHandler(IIdentityService identityService,IAppDbContext context) : IRequestHandler<RegisterCommand, Result<string>>
     {
         private readonly IIdentityService _identityService = identityService;
         private readonly IAppDbContext _context = context;
 
-        public async Task<Result> Handle(RegisterCommand request, CancellationToken cancellationToken)
+        public async Task<Result<string>> Handle(RegisterCommand request, CancellationToken cancellationToken)
         {
 
             if(request.UserType==UserTypes.Admin)
             {
                 return ApplicationErrors.InvalidAdminRegisteration;
             }
+
+            await using var transaction = await _context.BeginTransactionAsync(cancellationToken);
 
             var registerResult = await _identityService
                 .Register(request.FullName, request.Phone, request.Email, request.Governorate, request.City,request.UserType ,request.Password);
@@ -76,7 +78,9 @@ namespace BloodBank.Application.Features.Identity.Command.Register
 
             await _context.SaveChangesAsync(cancellationToken);
 
-            return Result.Success;
+            await transaction.CommitAsync(cancellationToken);
+
+            return registerResult.Value;
 
 
 

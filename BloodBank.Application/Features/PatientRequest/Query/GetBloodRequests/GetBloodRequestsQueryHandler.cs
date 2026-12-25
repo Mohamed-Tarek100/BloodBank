@@ -154,6 +154,7 @@ namespace BloodBank.Application.Features.PatientRequest.Query.GetBloodRequests
                 "neededby" => isDescending ? query.OrderByDescending(r => r.NeededByUtc) : query.OrderBy(r => r.NeededByUtc),
                 "status" => isDescending ? query.OrderByDescending(r => r.Status) : query.OrderBy(r => r.Status),
                 "requestnumber" => isDescending ? query.OrderByDescending(r => r.RequestNumber) : query.OrderBy(r => r.RequestNumber),
+                "receivedat" => isDescending ? query.OrderByDescending(r => r.CreatedAtUtc) : query.OrderBy(r => r.CreatedAtUtc),
                 _ => isDescending ? query.OrderByDescending(r => r.CreatedAtUtc) : query.OrderBy(r => r.CreatedAtUtc)
             };
         }

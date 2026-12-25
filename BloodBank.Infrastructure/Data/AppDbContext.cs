@@ -12,6 +12,7 @@ using MediatR;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -30,7 +31,8 @@ namespace BloodBank.Infrastructure.Data
         public DbSet<BloodRequest> BloodRequests => Set<BloodRequest>();
         public DbSet<Notification> Notifications => Set<Notification>();
 
-
+        public Task<IDbContextTransaction> BeginTransactionAsync(CancellationToken cancellationToken)
+    => Database.BeginTransactionAsync(cancellationToken);
 
 
 

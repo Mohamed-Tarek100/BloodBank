@@ -6,6 +6,7 @@ using BloodBank.Domain.Features.Identity;
 using BloodBank.Domain.Features.Notification;
 using BloodBank.Domain.Features.Patient;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -24,7 +25,7 @@ namespace BloodBank.Application.Common.Interfaces
         public DbSet<BloodRequest> BloodRequests  { get; }
         public DbSet<Notification> Notifications  { get; }
 
-
+        Task<IDbContextTransaction> BeginTransactionAsync(CancellationToken cancellationToken);
         Task<int> SaveChangesAsync(CancellationToken cancellationToken);
 
     }

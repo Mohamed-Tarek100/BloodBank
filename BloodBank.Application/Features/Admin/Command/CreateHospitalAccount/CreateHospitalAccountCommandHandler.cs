@@ -35,6 +35,8 @@ namespace BloodBank.Application.Features.Admin.Command.CreateHospitalAccount
             if (location.IsError)
                 return location.Errors;
 
+            await using var transaction = await _context.BeginTransactionAsync(cancellationToken);
+
             // 3. Create Identity User
             var aspUser = await _identityService.CreateConfirmedUserAsync(
                 request.Email,
@@ -74,7 +76,9 @@ namespace BloodBank.Application.Features.Admin.Command.CreateHospitalAccount
 
             await _context.SaveChangesAsync(cancellationToken);
 
-            
+            await transaction.CommitAsync(cancellationToken);
+
+
             var response = hospitalProfile.Value.ToDto(aspUser.Value);
 
             await _cache.RemoveByTagAsync("hospitals", cancellationToken);

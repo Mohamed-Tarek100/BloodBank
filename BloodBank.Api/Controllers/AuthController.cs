@@ -24,7 +24,7 @@ namespace BloodBank.Api.Controllers
             var result = await sender.Send(command, cancellationToken);
 
             return result.Match(
-                  () => Success("Registration successful. Please check your email to activate your account."),
+                 x => Success(x,"Registration successful. Please check your email to activate your account."),
                   Problem
               );
 
